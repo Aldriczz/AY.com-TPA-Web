@@ -1,0 +1,19 @@
+package supabase;
+
+option go_package = ".;supabase";
+
+service SupabaseService {
+    rpc UploadFile(UploadFileRequest) returns (UploadFileResponse);
+}
+
+message UploadFileRequest {
+    required string bucket_name = 1;
+    required string file_path = 2;
+    required bytes file_data = 3;
+}
+
+message UploadFileResponse {
+    required bool success = 1;
+    required string file_url = 2;
+    optional string media_type = 3;
+}

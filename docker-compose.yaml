@@ -1,0 +1,268 @@
+version: '3.8'
+
+services:
+  spam-detection-api:
+    build:
+      context: ./Spam-detection
+      dockerfile: Dockerfile
+    image: spam-detection-api
+    container_name: spam-detection-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./Spam-detection/multinomial_nb_model.pkl:/app/multinomial_nb_model.pkl
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - microservices-network
+
+  redis-service:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    networks:
+      - microservices-network
+
+  # frontend:
+  #   build:
+  #     context: ./AY.com-frontend
+  #     dockerfile: ./Dockerfile
+  #   container_name: AY.com-frontend
+  #   ports:
+  #     - "5173:5173"
+  #   volumes:
+  #     - /app/node_modules
+  #   networks:
+  #     - microservices-network
+
+  api-gateway:
+      build:
+        context: ./AY.com-backend
+        dockerfile: services/api-gateway/Dockerfile
+      ports:
+        - "8080:8080"
+      depends_on:
+        - user-service
+        - auth-service
+      env_file:
+        - ./AY.com-backend/.env
+      restart: always
+      networks:
+        - microservices-network
+
+  auth-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/auth-service/Dockerfile
+    ports:
+      - "50051:50051"
+    env_file:
+      - ./AY.com-backend/.env
+    networks:
+      - microservices-network
+
+  user-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/user-service/Dockerfile
+    ports:
+      - "50052:50052"
+    env_file:
+      - ./AY.com-backend/.env
+    depends_on:
+      - user-db
+      - auth-service
+    networks:
+      - microservices-network
+
+  thread-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/thread-service/Dockerfile
+    ports:
+      - "50053:50053"
+    env_file:
+      - ./AY.com-backend/.env
+    depends_on:
+      - thread-db
+    networks:
+      - microservices-network
+
+  notification-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/notification-service/Dockerfile
+    ports:
+      - "50055:50055"
+    env_file:
+      - ./AY.com-backend/.env
+    depends_on:
+      - notification-db
+    restart: on-failure
+    networks:
+      - microservices-network
+
+  message-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/message-service/Dockerfile
+    ports:
+      - "50056:50056"
+    env_file:
+      - ./AY.com-backend/.env
+    depends_on:
+      - message-db
+    restart: on-failure
+    networks:
+      - microservices-network
+
+  community-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/community-service/Dockerfile
+    ports:
+      - "50057:50057"
+    env_file:
+      - ./AY.com-backend/.env
+    depends_on:
+      - community-db
+    restart: on-failure
+    networks:
+      - microservices-network
+
+  supabase-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/supabase-service/Dockerfile
+    ports:
+      - "50054:50054"
+    env_file:
+      - ./AY.com-backend/.env
+    networks:
+      - microservices-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest  
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - microservices-network
+
+  email-service:
+    build:
+      context: ./AY.com-backend
+      dockerfile: services/email-service/Dockerfile
+    env_file:
+      - ./AY.com-backend/.env
+    networks:
+      - microservices-network
+
+  user-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: user-service-db
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - microservices-network
+
+  thread-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: thread-service-db
+    volumes:
+      - thread-db-data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+    networks:
+      - microservices-network
+
+  notification-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: notification-service-db
+    volumes:
+      - notification-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5435:5432"
+    networks:
+      - microservices-network
+
+  message-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: message-service-db
+    volumes:
+      - message-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5436:5432"
+    networks:
+      - microservices-network
+
+  community-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: community-service-db
+    volumes:
+      - community-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5437:5432"
+    networks:
+      - microservices-network
+
+volumes:
+  user-db-data:
+  thread-db-data:
+  auth-db-data:
+  notification-db-data:
+  message-db-data:
+  community-db-data:
+  rabbitmq-data:
+
+networks:
+  microservices-network:
+    driver: bridge

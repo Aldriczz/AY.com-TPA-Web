@@ -1,0 +1,463 @@
+syntax = "proto3";
+package user;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = ".;user";
+
+service UserService {
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc CreateUserByGoogleAccount(CreateUserRequest) returns (CreateUserResponse);
+  rpc GetUserByEmail (GetUserRequest) returns (User);
+  rpc GetUserById (GetUserRequest) returns (User);
+  rpc GetUsersByIds (GetUsersByIdsRequest) returns (GetUsersByIdsResponse);
+  rpc GetAllUsers(GetAllUsersRequest) returns (GetAllUsersResponse);
+  rpc GetPaginatedUsers(GetPaginatedUsersRequest) returns (GetPaginatedUsersResponse);
+  rpc GetTopThreeUsersByFollowers(GetAllUsersRequest) returns (GetAllUsersResponse);
+  rpc UpdateUser (UpdateUserRequest) returns (UserResponse);
+  rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
+  
+  rpc UpdateNotificationPreference (UpdateNotificationPreferenceRequest) returns (NotificationPreferenceResponse);
+  rpc GetNotificationPreference (GetNotificationPreferenceRequest) returns (NotificationPreferenceResponse);
+  
+  rpc BlockUser (BlockUserRequest) returns (BlockedUserResponse);
+  rpc UnblockUser (UnblockUserRequest) returns (UnblockedUserResponse);
+  rpc ListBlockedUsers (ListBlockedUsersRequest) returns (ListBlockedUsersResponse);
+  
+  rpc UpdateNewsletterSubscription (UpdateNewsletterSubscriptionRequest) returns (NewsletterSubscriptionResponse);
+  
+  rpc CreatePremiumRequest (CreatePremiumRequestRequest) returns (PremiumRequestResponse);
+  rpc GetPremiumRequest (GetPremiumRequestRequest) returns (PremiumRequestResponse);
+  rpc ListPremiumRequests (ListPremiumRequestsRequest) returns (ListPremiumRequestsResponse);
+
+  rpc FollowUser(FollowUserRequest) returns (FollowResponse);
+  rpc GetFollowedUsers(GetFollowedUsersRequest) returns (GetFollowedUsersResponse);
+  
+  rpc ReportUser(ReportUserRequest) returns (ReportUserResponse);
+  rpc ListReportedUsers (ListReportedUsersRequest) returns (ListReportedUsersResponse);
+
+  rpc BanUser(BanUserRequest) returns (BanUserResponse);
+  rpc UnbanUser(UnbanUserRequest) returns (UnbanUserResponse);
+
+  rpc GetUserPreferences(GetUserPreferencesRequest) returns (UserPreferencesResponse);
+  rpc UpdateUserPreferences(UpdateUserPreferencesRequest) returns (UserPreferencesResponse);
+
+  rpc AcceptReportedUser(ReportStatusRequest) returns (ReportStatusResponse);
+  rpc RejectReportedUser(ReportStatusRequest) returns (ReportStatusResponse);
+  rpc AcceptPremiumRequest(PremiumStatusRequest) returns (PremiumStatusResponse);
+  rpc RejectPremiumRequest(PremiumStatusRequest) returns (PremiumStatusResponse);
+  
+  rpc GetSecurityQuestion(GetSecurityQuestionRequest) returns (GetSecurityQuestionResponse);
+  rpc ValidateSecurityAnswer(ValidateSecurityAnswerRequest) returns (ValidateSecurityAnswerResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+}
+
+message Empty {}
+
+message User {
+  string user_id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string password = 5;
+  string gender = 6;
+  string profile_picture_url = 7;
+  string banner_url = 8;
+  google.protobuf.Timestamp date_of_birth = 9;
+  bool is_private = 10;
+  bool is_premium = 11;
+  bool is_admin = 12;
+  bool is_verified = 13;
+  bool is_banned = 14;
+  bool is_deactivated = 15;
+  bool is_follow = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+  int32 follower_count = 19;
+  int32 following_count = 20;
+  bool is_blocked = 21;
+  bool is_reported = 22;
+  string bio = 23;
+  string security_question = 24;
+  string security_answer = 25;
+}
+
+message CreateUserRequest {
+  string name = 1;                
+  string username = 2;            
+  string email = 3;               
+  string password = 4;            
+  string confirm_password = 5;    
+  string gender = 6;              
+  bytes  profile_picture = 7;     
+  bytes  banner = 8;              
+  google.protobuf.Timestamp dob = 9; 
+  string security_question = 10; 
+  string security_answer = 11; 
+}
+
+message CreateUserResponse {
+  string message = 1;                
+  bool success = 2;
+}
+
+message UpdateUserRequest {
+  string user_id = 1;
+  optional string name = 2;
+  optional string username = 3;
+  optional string email = 4;
+  optional string gender = 5;
+  optional string bio = 6;
+  optional string password = 7;
+  optional bytes profile_picture = 8;
+  optional bytes banner = 9;
+  optional google.protobuf.Timestamp date_of_birth = 10;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+  string email = 2;
+  string requester_id = 3;
+}
+
+message GetAllUsersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message GetAllUsersResponse {
+  repeated User users = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message GetUsersByIdsResponse {
+  repeated User users = 1;
+}
+
+message GetUsersByIdsRequest {
+  repeated string userIds = 1;
+}
+
+message DeleteUserRequest {
+  string user_id = 1;
+}
+
+message DeleteUserResponse {
+  bool success = 1;
+}
+
+message SecurityQuestion {
+  string question_id = 1;
+  string user_id = 2;
+  string question = 3;
+}
+
+message CreateSecurityQuestionRequest {
+  string user_id = 1;
+  string question = 2;
+  string answer = 3;
+}
+
+message GetSecurityQuestionsRequest {
+  string user_id = 1;
+}
+
+message ListSecurityQuestionsResponse {
+  repeated SecurityQuestion questions = 1;
+}
+
+message NotificationPreference {
+  string preference_id = 1;
+  string user_id = 2;
+  bool like_notifications = 3;
+  bool repost_notifications = 4;
+  bool follow_notifications = 5;
+  bool mention_notifications = 6;
+  bool community_notifications = 7;
+}
+
+message UpdateNotificationPreferenceRequest {
+  string user_id = 1;
+  optional bool like_notifications = 2;
+  optional bool repost_notifications = 3;
+  optional bool follow_notifications = 4;
+  optional bool mention_notifications = 5;
+  optional bool community_notifications = 6;
+}
+
+message GetNotificationPreferenceRequest {
+  string user_id = 1;
+}
+
+message BlockUserRequest {
+  string blocker_user_id = 1;
+  string blocked_user_id = 2;
+}
+
+message UnblockUserRequest {
+  string blocker_user_id = 1;
+  string blocked_user_id = 2;
+}
+
+message ReportUserRequest {
+  string reporter_id = 1;
+  string reported_user_id = 2;
+  string reason = 3;
+  string details = 4;
+}
+
+message ReportUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message BanUserRequest {
+  string user_id = 1;
+  string requester_id = 2;
+}
+
+message UnbanUserRequest {
+  string user_id = 1;
+  string requester_id = 2;
+}
+
+message BanUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnbanUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnblockUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ListBlockedUsersRequest {
+  string user_id = 1;
+}
+
+message ListReportedUsersRequest {
+  string user_id = 1;
+}
+
+message ListBlockedUsersResponse {
+  repeated BlockedUser blocked_users = 1;
+}
+
+message ListReportedUsersResponse {
+  repeated ReportedUser reported_users = 1;
+}
+
+message BlockedUser {
+  string block_id = 1;
+  string blocker_user_id = 2;
+  string blocked_user_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+  User blocked_user_details = 5; 
+}
+
+message ReportedUser {
+  string report_id = 1;
+  string reporter_user_id = 2;
+  string reported_user_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+  User reported_user_details = 5; 
+  string reason = 6;
+}
+
+message NewsletterSubscription {
+  string subscription_id = 1;
+  string user_id = 2;
+  bool is_subscribed = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message UpdateNewsletterSubscriptionRequest {
+  string user_id = 1;
+  bool is_subscribed = 2;
+}
+
+message PremiumRequest {
+  string request_id = 1;
+  string user_id = 2;
+  string reason = 3;
+  string face_picture_url = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  User user_details = 8;
+}
+
+message CreatePremiumRequestRequest {
+  string user_id = 1;
+  string identity_card_number = 2;
+  string reason = 3;
+  bytes face_picture = 4;
+}
+
+message GetPremiumRequestRequest {
+  string request_id = 1;
+}
+
+message ListPremiumRequestsRequest {
+  string status = 1;
+}
+
+message ListPremiumRequestsResponse {
+  repeated PremiumRequest requests = 1;
+}
+
+message GetPaginatedUsersRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  string query = 6;
+}
+
+message GetPaginatedUsersResponse {
+  repeated User users = 1;
+  int32 total_count = 2;
+  bool has_more = 3;
+}
+
+message UserResponse {
+  string user_id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string password = 5;
+  string gender = 6;
+  string profile_picture_url = 7;
+  string banner_url = 8;
+  google.protobuf.Timestamp date_of_birth = 9;
+  bool is_private = 10;
+  bool is_premium = 11;
+  bool is_admin = 12;
+  bool is_verified = 13;
+  bool is_banned = 14;
+  bool is_deactivated = 15;
+}
+
+message SecurityQuestionResponse {
+  SecurityQuestion question = 1;
+}
+
+message NotificationPreferenceResponse {
+  NotificationPreference preference = 1;
+}
+
+message BlockedUserResponse {
+  string message = 1;
+  bool success = 2;
+}
+
+message UnblockedUserResponse {
+  string message = 1;
+  bool success = 2;
+}
+
+message NewsletterSubscriptionResponse {
+  NewsletterSubscription subscription = 1;
+}
+
+message PremiumRequestResponse {
+  PremiumRequest request = 1;
+}
+
+message FollowUserRequest {
+  string followerId = 1;
+  string followingId = 2;
+}
+
+message FollowResponse {
+  bool success = 1;
+  bool isFollowing = 2;
+}
+
+message GetFollowedUsersRequest {
+  string user_id = 1;
+}
+
+message GetFollowedUsersResponse {
+  repeated string following_ids = 1;
+}
+
+// User preferences messages
+message GetUserPreferencesRequest {
+  string user_id = 1;
+}
+
+message UpdateUserPreferencesRequest {
+  string user_id = 1;
+  string font_size = 2;
+  string font_color = 3;
+}
+
+message UserPreferencesResponse {
+  string preference_id = 1;
+  string user_id = 2;
+  string font_size = 3;
+  string font_color = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message ReportStatusRequest {
+  string report_id = 1;
+  string requester_id = 2;
+}
+
+message ReportStatusResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message PremiumStatusRequest {
+  string request_id = 1;
+}
+
+message PremiumStatusResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetSecurityQuestionRequest {
+  string email = 1;
+}
+
+message GetSecurityQuestionResponse {
+  bool success = 1;
+  string message = 2;
+  string security_question = 3;
+  string user_id = 4;
+  string email = 5;
+}
+
+message ValidateSecurityAnswerRequest {
+  string user_id = 1;
+  string answer = 2;
+}
+
+message ValidateSecurityAnswerResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ResetPasswordRequest {
+  string user_id = 1;
+  string new_password = 2;
+  string confirm_password = 3;
+  string old_password = 4;  // Optional field for password change flow
+}
+
+message ResetPasswordResponse {
+  bool success = 1;
+  string message = 2;
+}

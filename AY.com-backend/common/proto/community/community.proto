@@ -1,0 +1,317 @@
+syntax = "proto3";
+package community;
+
+import "google/protobuf/timestamp.proto";
+option go_package = "AY.com-backend/common/proto/community";
+
+service CommunityService {
+  rpc CreateCommunity(CreateCommunityRequest) returns (CommunityResponse);
+  rpc GetCommunity(GetCommunityRequest) returns (CommunityResponse);
+  rpc DeleteCommunity(DeleteCommunityRequest) returns (DeleteCommunityResponse);
+  rpc GetAllCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse);
+  rpc GetAllPendingCommunities(GetAllCommunitiesRequest) returns (GetAllCommunitiesResponse);
+
+  rpc ApproveCommunityRequest(ApproveCommunityRequestRequest) returns (BasicResponse);
+  rpc RejectCommunityRequest(RejectCommunityRequestRequest) returns (BasicResponse);
+  
+  rpc LeaveCommunity(LeaveCommunityRequest) returns (LeaveCommunityResponse);
+  rpc GetCommunityMemberById(GetCommunityMembersRequest) returns (GetCommunityMembersResponse);
+  rpc GetAllCommunityMembers(GetAllCommunityMembersRequest) returns (GetAllCommunityMembersResponse);
+  rpc GetTopCommunityMembers(GetAllCommunityMembersRequest) returns (GetAllCommunityMembersResponse);
+  rpc UpdateMemberRole(UpdateMemberRoleRequest) returns (CommunityMemberResponse);
+  rpc PromoteToModerator(PromoteToModeratorRequest) returns (CommunityMemberResponse);
+  rpc DemoteFromModerator(DemoteFromModeratorRequest) returns (CommunityMemberResponse);
+  
+  rpc CreateJoinRequest(CreateJoinRequestRequest) returns (JoinRequestResponse);
+  rpc ApproveJoinRequest(ApproveJoinRequestRequest) returns (JoinRequestResponse);
+  rpc RejectJoinRequest(RejectJoinRequestRequest) returns (JoinRequestResponse);
+  rpc GetAllJoinRequests(GetAllJoinRequestsRequest) returns (GetAllJoinRequestsResponse);
+  
+  rpc GetUserJoinedCommunities(GetUserJoinedCommunitiesRequest) returns (GetAllCommunitiesResponse);
+  rpc GetUserPendingRequests(GetUserPendingRequestsRequest) returns (GetAllCommunitiesResponse);
+  rpc GetCommunityMemberCount(GetCommunityMemberCountRequest) returns (GetCommunityMemberCountResponse);
+  rpc GetCommunityMembersByRole(GetCommunityMembersByRoleRequest) returns (GetCommunityMembersByRoleResponse);
+  rpc CheckMembershipStatus(CheckMembershipStatusRequest) returns (CheckMembershipStatusResponse);
+  
+  rpc CreateCategory(CreateCategoryRequest) returns (CategoryResponse);
+  rpc GetCategory(GetCategoryRequest) returns (CategoryResponse);
+  rpc UpdateCategory(UpdateCategoryRequest) returns (CategoryResponse);
+  rpc DeleteCategory(DeleteCategoryRequest) returns (DeleteCategoryResponse);
+  rpc GetAllCategories(GetAllCategoriesRequest) returns (GetAllCategoriesResponse);
+}
+
+message Community {
+  string community_id = 1;
+  string name = 2;
+  string description = 3;
+  string logo_url = 4;
+  string banner_url = 5;
+  string creator_id = 6;
+  string status = 7;
+  string category_id = 9;
+  string rule_description = 8;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  bool is_requested = 12;
+  bool is_joined = 13;
+  bool is_moderator = 14;
+  bool is_owner = 15;
+  CommunityCategory Category = 16;
+}
+
+message CommunityMember {
+  string member_id = 1;
+  string community_id = 2;
+  string user_id = 3;
+  string role = 4; 
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  string name = 7;
+  string username = 8;
+  string email = 9;
+  string profile_picture_url = 10;
+  bool is_verified = 11;
+  int32 follower_count = 12;
+}
+
+message JoinRequest {
+  string request_id = 1;
+  string community_id = 2;
+  string user_id = 3;
+  string status = 4; 
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  string name = 7;
+  string username = 8;
+  string email = 9;
+  string profile_picture_url = 10;
+  bool is_verified = 11;
+  int32 follower_count = 12;
+}
+
+message CreateCommunityRequest {
+  string name = 1;
+  string description = 2;
+  bytes logo_picture = 3;
+  bytes banner_picture = 4;
+  string creator_id = 5;
+  string category = 6;
+  string category_id = 8;
+  string rule_description = 7;
+  string user_id = 9;
+}
+
+message GetCommunityRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message DeleteCommunityRequest {
+  string community_id = 1;
+}
+
+message DeleteCommunityResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetAllCommunitiesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string category_id = 3;
+  string search_query = 4;
+  string user_id = 5;
+}
+
+message GetAllCommunitiesResponse {
+  repeated Community communities = 1;
+  int32 total = 2;
+  bool has_more = 3;
+  int32 total_pages = 4;
+}
+
+message LeaveCommunityRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message LeaveCommunityResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetCommunityMembersRequest {
+  string community_id = 1;
+  string member_id = 2;
+}
+
+message GetAllCommunityMembersRequest {
+  string community_id = 1;
+}
+
+message GetAllCommunityMembersResponse {
+  repeated CommunityMember members = 1;
+  int32 total = 2;
+}
+
+message GetCommunityMembersResponse {
+  CommunityMember member = 1;
+}
+
+message UpdateMemberRoleRequest {
+  string member_id = 1;
+  string new_role = 2;
+}
+
+message CommunityMemberResponse {
+  CommunityMember member = 1;
+}
+
+message CreateJoinRequestRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message BasicResponse{
+  string message = 1;
+  bool success = 2;
+}
+
+message JoinRequestResponse {
+  JoinRequest request = 1;
+}
+
+message ApproveJoinRequestRequest {
+  string request_id = 1;
+}
+
+message ApproveCommunityRequestRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message RejectJoinRequestRequest {
+  string request_id = 1;
+}
+
+message RejectCommunityRequestRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message GetAllJoinRequestsRequest {
+  string community_id = 1;
+  string status = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message GetAllJoinRequestsResponse {
+  repeated JoinRequest requests = 1;
+  int32 total = 2;
+}
+
+message CommunityResponse {
+  Community community = 1;
+}
+
+message GetUserJoinedCommunitiesRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string category_id = 4;
+  string search_query = 5;
+}
+
+message GetUserPendingRequestsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  string category_id = 4;
+  string search_query = 5;
+}
+
+message GetCommunityMemberCountRequest {
+  string community_id = 1;
+}
+
+message GetCommunityMemberCountResponse {
+  int64 count = 1;
+}
+
+message GetCommunityMembersByRoleRequest {
+  string community_id = 1;
+  string role = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  string search_query = 5;
+}
+
+message GetCommunityMembersByRoleResponse {
+  repeated CommunityMember members = 1;
+  int32 total = 2;
+}
+
+message CheckMembershipStatusRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message CheckMembershipStatusResponse {
+  string status = 1; // "member", "pending", "none"
+  string role = 2;   // "admin", "moderator", "member", or empty
+}
+
+message CommunityCategory {
+  string category_id = 1;
+  string category_name = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message CreateCategoryRequest {
+  string category_name = 1;
+}
+
+message GetCategoryRequest {
+  string category_id = 1;
+}
+
+message UpdateCategoryRequest {
+  string category_id = 1;
+  string category_name = 2;
+}
+
+message DeleteCategoryRequest {
+  string category_id = 1;
+}
+
+message DeleteCategoryResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetAllCategoriesRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string search_query = 3;
+}
+
+message GetAllCategoriesResponse {
+  repeated CommunityCategory categories = 1;
+  int32 total = 2;
+}
+
+message CategoryResponse {
+  CommunityCategory category = 1;
+}
+
+message PromoteToModeratorRequest {
+  string community_id = 1;
+  string user_id = 2;
+}
+
+message DemoteFromModeratorRequest {
+  string community_id = 1;
+  string user_id = 2;
+}

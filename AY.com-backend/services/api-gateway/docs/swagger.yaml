@@ -1,0 +1,3099 @@
+basePath: /api/v1
+definitions:
+  gin.H:
+    additionalProperties: {}
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.BlockedUser:
+    properties:
+      blockId:
+        type: string
+      blockedUserId:
+        type: string
+      blockerUserId:
+        type: string
+      createdAt:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.FollowRelationship:
+    properties:
+      createdAt:
+        type: string
+      followerId:
+        type: string
+      followingId:
+        type: string
+      relationshipId:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.NewsletterSubscription:
+    properties:
+      createdAt:
+        type: string
+      isSubscribed:
+        type: boolean
+      subscriptionId:
+        type: string
+      updatedAt:
+        type: string
+      userId:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.NotificationPreference:
+    properties:
+      communityNotifications:
+        type: boolean
+      followNotifications:
+        type: boolean
+      likeNotifications:
+        type: boolean
+      mentionNotifications:
+        type: boolean
+      preferenceId:
+        type: string
+      repostNotifications:
+        type: boolean
+      userId:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.PremiumRequest:
+    properties:
+      createdAt:
+        type: string
+      facePictureUrl:
+        type: string
+      reason:
+        type: string
+      requestId:
+        type: string
+      status:
+        type: string
+      updatedAt:
+        type: string
+      userId:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.TokenResponse:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        type: integer
+      refresh_token:
+        type: string
+      token_type:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_models.User:
+    properties:
+      bannerUrl:
+        type: string
+      bio:
+        type: string
+      blockedUsers:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.BlockedUser'
+        type: array
+      createdAt:
+        type: string
+      dateOfBirth:
+        type: string
+      email:
+        type: string
+      followers:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.FollowRelationship'
+        type: array
+      followersCount:
+        type: integer
+      following:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.FollowRelationship'
+        type: array
+      followingCount:
+        type: integer
+      gender:
+        type: string
+      isAdmin:
+        type: boolean
+      isBanned:
+        type: boolean
+      isDeactivated:
+        type: boolean
+      isPremium:
+        type: boolean
+      isPrivate:
+        type: boolean
+      isVerified:
+        type: boolean
+      name:
+        type: string
+      newsletterSubscriptions:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.NewsletterSubscription'
+        type: array
+      notificationPreference:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.NotificationPreference'
+      premiumRequests:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.PremiumRequest'
+        type: array
+      profilePictureUrl:
+        type: string
+      security_answer:
+        type: string
+      security_question:
+        type: string
+      updatedAt:
+        type: string
+      userId:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_auth.ValidateTokenResponse:
+    properties:
+      banner_url:
+        type: string
+      email:
+        type: string
+      is_admin:
+        type: boolean
+      name:
+        type: string
+      profile_picture_url:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+      valid:
+        type: boolean
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CheckMembershipStatusResponse:
+    properties:
+      role:
+        description: '"admin", "moderator", "member", or empty'
+        type: string
+      status:
+        description: '"member", "pending", "none"'
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community:
+    properties:
+      Category:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityCategory'
+      banner_url:
+        type: string
+      category_id:
+        type: string
+      community_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      creator_id:
+        type: string
+      description:
+        type: string
+      is_joined:
+        type: boolean
+      is_moderator:
+        type: boolean
+      is_owner:
+        type: boolean
+      is_requested:
+        type: boolean
+      logo_url:
+        type: string
+      name:
+        type: string
+      rule_description:
+        type: string
+      status:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityCategory:
+    properties:
+      category_id:
+        type: string
+      category_name:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember:
+    properties:
+      community_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      email:
+        type: string
+      follower_count:
+        type: integer
+      is_verified:
+        type: boolean
+      member_id:
+        type: string
+      name:
+        type: string
+      profile_picture_url:
+        type: string
+      role:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCategoriesResponse:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityCategory'
+        type: array
+      total:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse:
+    properties:
+      communities:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community'
+        type: array
+      has_more:
+        type: boolean
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunityMembersResponse:
+    properties:
+      members:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember'
+        type: array
+      total:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllJoinRequestsResponse:
+    properties:
+      requests:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest'
+        type: array
+      total:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMemberCountResponse:
+    properties:
+      count:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMembersByRoleResponse:
+    properties:
+      members:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember'
+        type: array
+      total:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest:
+    properties:
+      community_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      email:
+        type: string
+      follower_count:
+        type: integer
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_picture_url:
+        type: string
+      request_id:
+        type: string
+      status:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateCommunityRequest:
+    properties:
+      banner_url:
+        type: string
+      category:
+        type: string
+      community_id:
+        type: string
+      description:
+        type: string
+      logo_url:
+        type: string
+      name:
+        type: string
+      rule_description:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateMemberRoleRequest:
+    properties:
+      member_id:
+        type: string
+      new_role:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.AddParticipantRequest:
+    properties:
+      conversation_id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation:
+    properties:
+      conversation_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      is_group:
+        type: boolean
+      last_message:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message'
+      participants:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UserMessage'
+        type: array
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.CreateConversationRequest:
+    properties:
+      is_group:
+        type: boolean
+      participant_ids:
+        items:
+          type: string
+        type: array
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message:
+    properties:
+      content:
+        type: string
+      conversation_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      is_unsent:
+        type: boolean
+      media:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.MessageMedia'
+        type: array
+      message_id:
+        type: string
+      sender:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UserMessage'
+      sender_id:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.MessageMedia:
+    properties:
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      media_id:
+        type: string
+      media_type:
+        type: string
+      media_url:
+        type: string
+      message_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.RemoveParticipantRequest:
+    properties:
+      conversation_id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UnsendMessageRequest:
+    properties:
+      message_id:
+        type: string
+      requester_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UserMessage:
+    properties:
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      profile_picture_url:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.GetNotificationsByRecepientIdResponse:
+    properties:
+      Notifications:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Notification'
+        type: array
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Notification:
+    properties:
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      message:
+        type: string
+      notification_id:
+        type: string
+      notification_type:
+        type: string
+      recipient_id:
+        type: string
+      resource_id:
+        type: string
+      resource_type:
+        type: string
+      sender:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Sender'
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Sender:
+    properties:
+      banner_url:
+        type: string
+      date_of_birth:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      email:
+        type: string
+      gender:
+        type: string
+      is_deactivated:
+        type: boolean
+      name:
+        type: string
+      profile_picture_url:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.BookmarkThreadRequest:
+    properties:
+      thread_id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category:
+    properties:
+      category_id:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      name:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.CreateCategoryRequest:
+    properties:
+      name:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsRepliesResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+        type: array
+      total_count:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+        type: array
+      total_count:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetThreadsByUserIdResponse:
+    properties:
+      threads:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+        type: array
+      total_count:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.LikeThreadRequest:
+    properties:
+      thread_id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PinThreadRequest:
+    properties:
+      last_pin:
+        type: string
+      thread_id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Poll:
+    properties:
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      ends_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      options:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PollOption'
+        type: array
+      poll_id:
+        type: string
+      question:
+        type: string
+      thread_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PollOption:
+    properties:
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      option_id:
+        type: string
+      option_text:
+        type: string
+      poll_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.RetweetThreadRequest:
+    properties:
+      thread_id:
+        type: string
+      user_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category'
+        type: array
+      category:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category'
+      community_id:
+        type: string
+      content:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      is_advertisement:
+        type: boolean
+      is_bookmark:
+        type: boolean
+      is_liked:
+        type: boolean
+      is_pinned:
+        type: boolean
+      is_reposted:
+        type: boolean
+      is_retweeted:
+        type: boolean
+      is_scheduled:
+        type: boolean
+      likes_count:
+        type: integer
+      media:
+        items:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.ThreadMedia'
+        type: array
+      parent_thread_id:
+        type: string
+      poll:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Poll'
+      replies_count:
+        type: integer
+      reply_permission:
+        type: string
+      retweets_count:
+        type: integer
+      scheduled_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      thread_id:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      user:
+        $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.UserThread'
+      views_count:
+        type: integer
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.ThreadMedia:
+    properties:
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      media_id:
+        type: string
+      media_type:
+        type: string
+      media_url:
+        type: string
+      thread_id:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.UserThread:
+    properties:
+      banner_url:
+        type: string
+      date_of_birth:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      email:
+        type: string
+      gender:
+        type: string
+      is_deactivated:
+        type: boolean
+      name:
+        type: string
+      profile_picture_url:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_user.FollowUserRequest:
+    properties:
+      followerId:
+        type: string
+      followingId:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User:
+    properties:
+      banner_url:
+        type: string
+      created_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      date_of_birth:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      email:
+        type: string
+      follower_count:
+        type: integer
+      following_count:
+        type: integer
+      gender:
+        type: string
+      is_admin:
+        type: boolean
+      is_banned:
+        type: boolean
+      is_deactivated:
+        type: boolean
+      is_follow:
+        type: boolean
+      is_premium:
+        type: boolean
+      is_private:
+        type: boolean
+      is_verified:
+        type: boolean
+      name:
+        type: string
+      password:
+        type: string
+      profile_picture_url:
+        type: string
+      updated_at:
+        $ref: '#/definitions/timestamppb.Timestamp'
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
+  gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat:
+    properties:
+      data: {}
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  timestamppb.Timestamp:
+    properties:
+      nanos:
+        description: |-
+          Non-negative fractions of a second at nanosecond resolution. Negative
+          second values with fractions must still have non-negative nanos values
+          that count forward in time. Must be from 0 to 999,999,999
+          inclusive.
+        type: integer
+      seconds:
+        description: |-
+          Represents seconds of UTC time since Unix epoch
+          1970-01-01T00:00:00Z. Must be from 0001-01-01T00:00:00Z to
+          9999-12-31T23:59:59Z inclusive.
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@ay.com
+    name: API Support
+  description: Main API Gateway for AY.com backend services
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  title: AY.com API Gateway
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT token
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.TokenResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: User login
+      tags:
+      - auth
+  /auth/verifyToken:
+    get:
+      description: Validate the provided JWT token and return user information if
+        valid
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_auth.ValidateTokenResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gin.H'
+      security:
+      - BearerAuth: []
+      summary: Validate JWT token
+      tags:
+      - auth
+  /categories:
+    get:
+      description: Get a list of all available thread categories
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all thread categories
+      tags:
+      - categories
+    post:
+      consumes:
+      - application/json
+      description: Create a new category for classifying threads
+      parameters:
+      - description: Category details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.CreateCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Create a thread category
+      tags:
+      - categories
+  /categories/{id}:
+    delete:
+      description: Delete an existing thread category by ID
+      parameters:
+      - description: Category ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "501":
+          description: Not Implemented
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Delete a thread category
+      tags:
+      - categories
+  /community:
+    get:
+      description: Get a paginated list of all communities
+      parameters:
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 10)'
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by category ID
+        in: query
+        name: category_id
+        type: string
+      - description: Search query
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all communities
+      tags:
+      - community
+    post:
+      consumes:
+      - multipart/form-data
+      description: Create a new community with the current user as the owner
+      parameters:
+      - description: Community name
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Community description
+        in: formData
+        name: description
+        required: true
+        type: string
+      - description: Category ID
+        in: formData
+        name: categoryID
+        required: true
+        type: string
+      - description: Community rules
+        in: formData
+        name: ruleDescription
+        required: true
+        type: string
+      - description: Community logo image
+        in: formData
+        name: communityLogo
+        required: true
+        type: file
+      - description: Community banner image
+        in: formData
+        name: communityBanner
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Create a new community
+      tags:
+      - community
+  /community/{id}:
+    delete:
+      description: Delete a community (only available to owner)
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Delete community
+      tags:
+      - community
+    get:
+      description: Get detailed information about a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get community details
+      tags:
+      - community
+    put:
+      consumes:
+      - application/json
+      description: Update community details
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Community update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Update community
+      tags:
+      - community
+  /community/{id}/join:
+    post:
+      description: Create a request to join a community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Request to join community
+      tags:
+      - community
+  /community/{id}/leave:
+    post:
+      description: Leave a community the user is currently a member of
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Leave community
+      tags:
+      - community
+  /community/{id}/member:
+    get:
+      description: Get details of a specific member in a community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Member user ID
+        in: query
+        name: member_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get community member by ID
+      tags:
+      - community
+  /community/{id}/members:
+    get:
+      description: Get all members of a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunityMembersResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all community members
+      tags:
+      - community
+  /community/{id}/members/byRole:
+    get:
+      description: Get community members filtered by their role
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Role (owner, moderator, member)
+        in: query
+        name: role
+        required: true
+        type: string
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 10)'
+        in: query
+        name: limit
+        type: integer
+      - description: Search query
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMembersByRoleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get community members by role
+      tags:
+      - community
+    post:
+      consumes:
+      - application/json
+      description: Update a community member's role
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Role update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateMemberRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Update member role
+      tags:
+      - community
+  /community/{id}/members/count:
+    get:
+      description: Get the total number of members in a community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMemberCountResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get community member count
+      tags:
+      - community
+  /community/{id}/members/promote:
+    post:
+      consumes:
+      - application/json
+      description: Promote a regular community member to moderator role
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Promotion request
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Promote user to moderator
+      tags:
+      - community
+  /community/{id}/membership:
+    get:
+      description: Check if the current user is a member of a community and their
+        status
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CheckMembershipStatusResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Check membership status
+      tags:
+      - community
+  /community/{id}/moderators/demote:
+    post:
+      consumes:
+      - application/json
+      description: Demote a community moderator back to regular member role
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Demotion request
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Demote moderator to regular member
+      tags:
+      - community
+  /community/{id}/requests:
+    get:
+      description: Get all join requests for a community with optional filtering
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Filter by status (pending, approved, rejected)
+        in: query
+        name: status
+        type: string
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 10)'
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllJoinRequestsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all join requests
+      tags:
+      - community
+  /community/{id}/top-members:
+    get:
+      description: Get the most active or important members of a community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunityMembersResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get top community members
+      tags:
+      - community
+  /community/categories:
+    get:
+      description: Get all available categories for communities
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCategoriesResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all community categories
+      tags:
+      - community
+  /community/joined:
+    get:
+      description: Get all communities the current user is a member of
+      parameters:
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 10)'
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by category ID
+        in: query
+        name: category_id
+        type: string
+      - description: Search query
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get user's joined communities
+      tags:
+      - community
+  /community/pending:
+    get:
+      description: Get all communities where the user has a pending join request
+      parameters:
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 10)'
+        in: query
+        name: limit
+        type: integer
+      - description: Filter by category ID
+        in: query
+        name: category_id
+        type: string
+      - description: Search query
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get user's pending join requests
+      tags:
+      - community
+  /community/requests/{request_id}/approve:
+    post:
+      description: Approve a pending join request for a community
+      parameters:
+      - description: Join request ID
+        in: path
+        name: request_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Approve join request
+      tags:
+      - community
+  /community/requests/{request_id}/reject:
+    post:
+      description: Reject a pending join request for a community
+      parameters:
+      - description: Join request ID
+        in: path
+        name: request_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Reject join request
+      tags:
+      - community
+  /message/conversation:
+    post:
+      consumes:
+      - application/json
+      description: Create a new conversation or chat between users
+      parameters:
+      - description: Conversation details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.CreateConversationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Create a new conversation
+      tags:
+      - message
+  /message/conversation/{id}:
+    delete:
+      description: Delete an entire conversation
+      parameters:
+      - description: Conversation ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Delete conversation
+      tags:
+      - message
+    get:
+      description: Get details of a specific conversation
+      parameters:
+      - description: Conversation ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get conversation by ID
+      tags:
+      - message
+  /message/conversation/{id}/messages:
+    get:
+      description: Get all messages in a specific conversation
+      parameters:
+      - description: Conversation ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get conversation messages
+      tags:
+      - message
+  /message/conversation/participant/add:
+    post:
+      consumes:
+      - application/json
+      description: Add a new participant to an existing conversation
+      parameters:
+      - description: Add participant request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.AddParticipantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Add participant to conversation
+      tags:
+      - message
+  /message/conversation/participant/remove:
+    post:
+      consumes:
+      - application/json
+      description: Remove a participant from an existing conversation
+      parameters:
+      - description: Remove participant request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.RemoveParticipantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Remove participant from conversation
+      tags:
+      - message
+  /message/conversations:
+    get:
+      description: Get all conversations the current user is part of
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get user conversations
+      tags:
+      - message
+  /message/send:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Send a new message in a conversation with optional media attachments
+      parameters:
+      - description: Conversation ID
+        in: formData
+        name: conversationId
+        required: true
+        type: string
+      - description: Message content
+        in: formData
+        name: content
+        required: true
+        type: string
+      - description: Image attachments (multiple allowed)
+        in: formData
+        name: images
+        type: file
+      - description: Video attachments (multiple allowed)
+        in: formData
+        name: videos
+        type: file
+      - description: GIF attachments (multiple allowed)
+        in: formData
+        name: gifs
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Send a message
+      tags:
+      - message
+  /message/unsend:
+    post:
+      consumes:
+      - application/json
+      description: Remove a sent message from a conversation
+      parameters:
+      - description: Unsend message request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UnsendMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Unsend a message
+      tags:
+      - message
+  /notification/{userId}:
+    get:
+      description: Get all notifications for a specific user
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.GetNotificationsByRecepientIdResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get user notifications
+      tags:
+      - notification
+  /ping:
+    get:
+      description: Returns a simple pong response to verify the API is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Health check endpoint
+      tags:
+      - system
+  /thread:
+    get:
+      description: Retrieve all threads
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all threads
+      tags:
+      - thread
+    post:
+      consumes:
+      - multipart/form-data
+      description: Create a new thread with optional media attachments
+      parameters:
+      - description: User ID
+        in: formData
+        name: userId
+        required: true
+        type: string
+      - description: Thread content
+        in: formData
+        name: content
+        required: true
+        type: string
+      - description: Is scheduled post
+        in: formData
+        name: isScheduled
+        type: boolean
+      - description: Scheduled datetime (ISO8601)
+        in: formData
+        name: scheduledAt
+        type: string
+      - description: Reply permission level
+        in: formData
+        name: replyPermission
+        type: string
+      - description: Parent thread ID for replies
+        in: formData
+        name: parentThreadId
+        type: string
+      - description: Community ID
+        in: formData
+        name: communityId
+        type: string
+      - description: Is advertisement
+        in: formData
+        name: isAdvertisement
+        type: boolean
+      - description: Category ID
+        in: formData
+        name: categoryId
+        type: string
+      - description: Image files (multiple allowed)
+        in: formData
+        name: images
+        type: file
+      - description: Video files (multiple allowed)
+        in: formData
+        name: videos
+        type: file
+      - description: GIF files (multiple allowed)
+        in: formData
+        name: gifs
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Create a new thread
+      tags:
+      - thread
+  /thread/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a thread from the platform
+      parameters:
+      - description: Thread ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Delete a thread
+      tags:
+      - thread
+    get:
+      description: Retrieve a specific thread by its ID
+      parameters:
+      - description: Thread ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get thread by ID
+      tags:
+      - thread
+  /thread/allReplies:
+    get:
+      description: Retrieve all replies to all threads
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all thread replies
+      tags:
+      - thread
+  /thread/bookmark:
+    post:
+      consumes:
+      - application/json
+      description: Save a thread to user's bookmarks
+      parameters:
+      - description: Bookmark thread request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.BookmarkThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Bookmark a thread
+      tags:
+      - thread
+  /thread/bookmark/{id}:
+    get:
+      description: Retrieve all threads bookmarked by a user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get bookmarked threads
+      tags:
+      - thread
+  /thread/community/{id}:
+    get:
+      description: Retrieve all threads in a specific community
+      parameters:
+      - description: Community ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Order results by field (e.g. created_at)
+        in: query
+        name: orderBy
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get threads by community ID
+      tags:
+      - thread
+  /thread/following:
+    get:
+      description: Retrieve threads from users that the current user follows
+      parameters:
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 5)'
+        in: query
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gin.H'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gin.H'
+      security:
+      - BearerAuth: []
+      summary: Get threads from followed users
+      tags:
+      - thread
+  /thread/like:
+    post:
+      consumes:
+      - application/json
+      description: Toggle like status on a thread
+      parameters:
+      - description: Like thread request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.LikeThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Like or unlike a thread
+      tags:
+      - thread
+  /thread/likedThreads/{id}:
+    get:
+      description: Retrieve all threads that a specific user has liked
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get threads liked by a user
+      tags:
+      - thread
+  /thread/paginated:
+    get:
+      description: Retrieve threads with pagination
+      parameters:
+      - description: 'Page number (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Page size (default: 5)'
+        in: query
+        name: pageSize
+        type: integer
+      - description: Parent thread ID for filtering replies
+        in: query
+        name: parentThreadId
+        type: string
+      - description: Community ID for filtering by community
+        in: query
+        name: communityId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get paginated threads
+      tags:
+      - thread
+  /thread/parent/{id}:
+    get:
+      description: Retrieve all replies for a specific thread
+      parameters:
+      - description: Thread ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsRepliesResponse'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get replies for a thread
+      tags:
+      - thread
+  /thread/pinThread:
+    post:
+      consumes:
+      - application/json
+      description: Pin or unpin a thread to the user's profile
+      parameters:
+      - description: Pin thread request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PinThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Pin a thread to profile
+      tags:
+      - thread
+  /thread/retweet:
+    post:
+      consumes:
+      - application/json
+      description: Share someone else's thread on your profile
+      parameters:
+      - description: Retweet thread request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.RetweetThreadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Retweet a thread
+      tags:
+      - thread
+  /thread/usId/{id}:
+    get:
+      description: Retrieve all threads created by a specific user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetThreadsByUserIdResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get threads by user ID
+      tags:
+      - thread
+  /user:
+    get:
+      description: Retrieve a list of all users
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get all users
+      tags:
+      - user
+    post:
+      consumes:
+      - multipart/form-data
+      description: Register a new user with profile details
+      parameters:
+      - description: Username
+        in: formData
+        name: username
+        required: true
+        type: string
+      - description: Full name
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Email address
+        in: formData
+        name: email
+        required: true
+        type: string
+      - description: Password
+        in: formData
+        name: password
+        required: true
+        type: string
+      - description: Confirm password
+        in: formData
+        name: confirmPassword
+        required: true
+        type: string
+      - description: Gender
+        in: formData
+        name: gender
+        required: true
+        type: string
+      - description: Security question
+        in: formData
+        name: securityQuestion
+        required: true
+        type: string
+      - description: Security answer
+        in: formData
+        name: securityAnswer
+        required: true
+        type: string
+      - description: Profile picture
+        in: formData
+        name: profilePicture
+        required: true
+        type: file
+      - description: Banner picture
+        in: formData
+        name: bannerPicture
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      summary: Create a new user
+      tags:
+      - user
+  /user/{id}:
+    get:
+      description: Retrieve a user by their ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - user
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update an existing user's details
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Full name
+        in: formData
+        name: name
+        type: string
+      - description: Username
+        in: formData
+        name: username
+        type: string
+      - description: Email
+        in: formData
+        name: email
+        type: string
+      - description: Password
+        in: formData
+        name: password
+        type: string
+      - description: Gender
+        in: formData
+        name: gender
+        type: string
+      - description: Date of birth (YYYY-MM-DD)
+        in: formData
+        name: dob
+        type: string
+      - description: Profile picture
+        in: formData
+        name: profilePicture
+        type: file
+      - description: Banner picture
+        in: formData
+        name: bannerPicture
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Update user
+      tags:
+      - user
+  /user/email/{email}:
+    get:
+      description: Retrieve a user by their email address
+      parameters:
+      - description: Email address
+        in: path
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.User'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get user by email
+      tags:
+      - user
+  /user/follow:
+    post:
+      consumes:
+      - application/json
+      description: Follow or unfollow another user
+      parameters:
+      - description: Follow user request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.FollowUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: boolean
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Follow or unfollow user
+      tags:
+      - user
+  /user/getCurrentUser:
+    get:
+      description: Get the currently authenticated user's profile
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+            - properties:
+                data:
+                  $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      security:
+      - BearerAuth: []
+      summary: Get current user
+      tags:
+      - user
+  /ws:
+    get:
+      description: Establish a WebSocket connection for real-time messaging
+      parameters:
+      - description: User ID
+        in: query
+        name: userId
+        required: true
+        type: string
+      - description: JWT token
+        in: query
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "101":
+          description: Switching Protocols to WebSocket
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat'
+      summary: Connect to WebSocket
+      tags:
+      - websocket
+  /ws/status:
+    get:
+      description: Get statistics about current WebSocket connections
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gin.H'
+      security:
+      - BearerAuth: []
+      summary: Get WebSocket connection status
+      tags:
+      - websocket
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

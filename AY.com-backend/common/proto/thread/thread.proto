@@ -1,0 +1,480 @@
+syntax = "proto3";
+
+package thread;
+
+option go_package = ".;thread";
+
+import "google/protobuf/timestamp.proto";
+
+service ThreadService {
+  rpc CreateThread(CreateThreadRequest) returns (Thread);
+  rpc GetThreadById(GetThreadRequest) returns (Thread);
+  rpc UpdateThread(UpdateThreadRequest) returns (Thread);
+  rpc DeleteThread(DeleteThreadRequest) returns (DeleteThreadResponse);
+  rpc GetAllThreads(GetAllThreadsRequest) returns (GetAllThreadsResponse);
+  rpc GetAllThreadsReplies(GetAllThreadsRequest) returns (GetAllThreadsResponse);
+  rpc GetThreadsReplies(GetAllThreadsRepliesRequest) returns (GetAllThreadsRepliesResponse);
+  rpc GetThreadsByUserId(GetThreadsByUserIdRequest) returns (GetThreadsByUserIdResponse);
+  rpc PinThread(PinThreadRequest) returns (Thread);
+  
+  rpc CreateCategory(CreateCategoryRequest) returns (Category);
+  rpc UpdateCategory(UpdateCategoryRequest) returns (Category);
+  rpc DeleteCategory(DeleteCategoryRequest) returns (Category);
+  rpc GetAllCategories(GetAllCategoriesRequest) returns (GetAllCategoriesResponse);
+  
+  rpc LikeThread(LikeThreadRequest) returns (LikeResponse);
+  rpc GetLikesByThreadId(GetLikesByThreadIdRequest) returns (GetLikesResponse);
+  rpc GetLikesByUserId(GetLikesByUserIdRequest) returns (GetLikesResponse);
+  
+  rpc RetweetThread(RetweetThreadRequest) returns (RetweetResponse);
+  rpc GetRetweetsByThreadId(GetRetweetsByThreadIdRequest) returns (GetRetweetsResponse);
+  rpc GetRetweetsByUserId(GetRetweetsByUserIdRequest) returns (GetRetweetsResponse);
+
+  rpc BookmarkThread(BookmarkThreadRequest) returns (BookmarkResponse);
+  rpc GetBookmarkThreads(BookmarkThreadRequest) returns (GetAllThreadsResponse);
+  
+  rpc RecordView(RecordViewRequest) returns (RecordViewResponse);
+  rpc GetViewsByThreadId(GetViewsByThreadIdRequest) returns (GetViewsResponse);
+  rpc GetViewCount(GetViewCountRequest) returns (GetViewCountResponse);
+
+  rpc GetPaginatedThreads(GetPaginatedThreadsRequest) returns (GetPaginatedThreadsResponse);
+  rpc GetThreadsByCommunityId(GetThreadsByCommunityIdRequest) returns (GetAllThreadsResponse);
+
+  rpc GetThreadsFromFollowedUsers(GetThreadsFromFollowedUsersRequest) returns (GetPaginatedThreadsResponse);
+  rpc GetLikedThreadsByUserId(GetLikedThreadsRequest) returns (GetAllThreadsResponse);
+
+  rpc GetThreadCategories(GetThreadCategoriesRequest) returns (GetThreadCategoriesResponse);
+}
+
+message Thread {
+  string thread_id = 1;
+  UserThread user = 2;
+  string content = 3;
+  bool is_scheduled = 4;
+  optional google.protobuf.Timestamp scheduled_at = 5;
+  string reply_permission = 6;
+  bool is_pinned = 7;
+  optional string parent_thread_id = 8;
+  optional string community_id = 9;
+  bool is_advertisement = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  repeated ThreadMedia media = 13;
+  repeated Category categories = 14;
+  int32 likes_count = 15;
+  int32 retweets_count = 16;
+  int32 replies_count = 17;
+  int32 views_count = 18;
+  bool is_liked = 19;
+  bool is_retweeted = 20;
+  bool is_reposted = 21;
+  bool is_bookmark = 22;
+  optional Poll poll = 23;
+}
+
+message UserThread {
+  string user_id = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string gender = 6;
+  string profile_picture_url = 7;
+  string banner_url = 8;
+  google.protobuf.Timestamp date_of_birth = 9;
+  bool is_deactivated = 15;
+  bool is_verified = 16;
+}
+
+message GetThreadsByCommunityIdRequest{
+  string user_id = 1;
+  optional string community_id = 2;
+  string order_by = 3;
+}
+
+message CreateThreadRequest {
+  string user_id = 1;
+  string content = 2;
+  bool is_scheduled = 3;
+  optional google.protobuf.Timestamp scheduled_at = 4;
+  string reply_permission = 5;
+  optional string parent_thread_id = 6;
+  optional string community_id = 7;
+  bool is_advertisement = 8;
+  repeated bytes media_files = 9;
+  repeated string media_types = 10;
+  repeated string category_ids = 12;
+}
+
+message GetThreadRequest {
+  string thread_id = 1;
+  string user_id = 2;
+}
+
+message GetAllThreadsRepliesRequest {
+  string user_id = 1;
+  string parent_thread_id = 2;
+}
+
+message UpdateThreadRequest {
+  string thread_id = 1;
+  string content = 2;
+  bool is_scheduled = 3;
+  optional google.protobuf.Timestamp scheduled_at = 4;
+  string reply_permission = 5;
+  bool is_advertisement = 6;
+}
+
+message DeleteThreadRequest {
+  string thread_id = 1;
+  string user_id = 2;
+}
+
+message DeleteThreadResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetAllThreadsRequest {
+  string user_id = 1;
+  optional string parent_thread_id = 2;
+  optional string community_id = 3;
+}
+
+message GetThreadsByUserIdRequest {
+  string user_id = 1;
+  optional string parent_thread_id = 2;
+  optional string community_id = 3;
+}
+
+message GetAllThreadsResponse {
+  repeated Thread threads = 1;
+  int32 total_count = 2;
+}
+
+message GetAllThreadsRepliesResponse {
+  repeated Thread threads = 1;
+  int32 total_count = 2;
+}
+
+message GetThreadsByUserIdResponse {
+  repeated Thread threads = 1;
+  int32 total_count = 2;
+}
+
+message PinThreadRequest {
+  string thread_id = 1;
+  string last_pin = 2;
+  string user_id = 3;
+}
+
+message ThreadMedia {
+  string media_id = 1;
+  string thread_id = 2;
+  string media_url = 3;
+  string media_type = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message AddMediaRequest {
+  string thread_id = 1;
+  string media_url = 2;
+  string media_type = 3;
+}
+
+message RemoveMediaRequest {
+  string media_id = 1;
+}
+
+message RemoveMediaResponse {
+  bool success = 1;
+}
+
+message Category {
+  string category_id = 1;
+  string name = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+message CreateCategoryRequest {
+  string name = 1;
+}
+
+message AddCategoryRequest {
+  string thread_id = 1;
+  string category_id = 2;
+}
+
+message AddCategoryResponse {
+  bool success = 1;
+}
+
+message RemoveCategoryRequest {
+  string thread_id = 1;
+  string category_id = 2;
+}
+
+message RemoveCategoryResponse {
+  bool success = 1;
+}
+
+message GetAllCategoriesRequest {
+}
+
+message GetAllCategoriesResponse {
+  repeated Category categories = 1;
+}
+
+message UpdateCategoryRequest {
+  string category_id = 1;
+  string name = 2;
+}
+
+message DeleteCategoryRequest {
+  string category_id = 1;
+}
+
+message Poll {
+  string poll_id = 1;
+  string thread_id = 2;
+  string question = 3;
+  google.protobuf.Timestamp ends_at = 4;
+  google.protobuf.Timestamp created_at = 5;
+  repeated PollOption options = 6;
+}
+
+message PollOption {
+  string option_id = 1;
+  string poll_id = 2;
+  string option_text = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message CreatePollRequest {
+  string thread_id = 1;
+  string question = 2;
+  google.protobuf.Timestamp ends_at = 3;
+  repeated string option_texts = 4;
+}
+
+message GetPollRequest {
+  string poll_id = 1;
+}
+
+message VoteRequest {
+  string poll_id = 1;
+  string option_id = 2;
+  string user_id = 3;
+}
+
+message VoteResponse {
+  bool success = 1;
+}
+
+message GetPollResultsRequest {
+  string poll_id = 1;
+}
+
+message PollResults {
+  string poll_id = 1;
+  string question = 2;
+  repeated PollOptionResult options = 3;
+  int32 total_votes = 4;
+}
+
+message PollOptionResult {
+  string option_id = 1;
+  string option_text = 2;
+  int32 vote_count = 3;
+  float percentage = 4;
+}
+
+message Like {
+  string like_id = 1;
+  string user_id = 2;
+  string thread_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message LikeThreadRequest {
+  string user_id = 1;
+  string thread_id = 2;
+  string user_thread_id = 3;
+}
+
+message LikeResponse {
+  Like like = 1;
+  bool success = 2;
+}
+
+message UnlikeThreadRequest {
+  string user_id = 1;
+  string thread_id = 2;
+}
+
+message UnlikeResponse {
+  bool success = 1;
+}
+
+message GetLikesByThreadIdRequest {
+  string thread_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetLikesByUserIdRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetLikesResponse {
+  repeated Like likes = 1;
+  int32 total_count = 2;
+}
+
+message Retweet {
+  string retweet_id = 1;
+  string user_id = 2;
+  string thread_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message RetweetThreadRequest {
+  string user_id = 1;
+  string thread_id = 2;
+  string user_thread_id = 3;
+}
+
+message RetweetResponse {
+  Retweet retweet = 1;
+  bool success = 2;
+}
+
+message Bookmark {
+  string bookmark_id = 1;
+  string user_id = 2;
+  string thread_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message BookmarkThreadRequest {
+  string user_id = 1;
+  string thread_id = 2;
+}
+
+message BookmarkResponse {
+  Bookmark bookmark = 1;
+  bool success = 2;
+}
+
+message UndoRetweetRequest {
+  string user_id = 1;
+  string thread_id = 2;
+}
+
+message UndoRetweetResponse {
+  bool success = 1;
+}
+
+message GetRetweetsByThreadIdRequest {
+  string thread_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetRetweetsByUserIdRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetRetweetsResponse {
+  repeated Retweet retweets = 1;
+  int32 total_count = 2;
+}
+
+// View related messages
+message View {
+  string view_id = 1;
+  string user_id = 2;
+  string thread_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message RecordViewRequest {
+  string user_id = 1;
+  string thread_id = 2;
+}
+
+message RecordViewResponse {
+  View view = 1;
+  bool success = 2;
+}
+
+message GetViewsByThreadIdRequest {
+  string thread_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetViewsResponse {
+  repeated View views = 1;
+  int32 total_count = 2;
+}
+
+message GetViewCountRequest {
+  string thread_id = 1;
+}
+
+message GetViewCountResponse {
+  string thread_id = 1;
+  int32 view_count = 2;
+}
+
+message GetPaginatedThreadsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  optional string parent_thread_id = 4;
+  optional string community_id = 5;
+  string query = 6;
+}
+
+message GetPaginatedThreadsResponse {
+  repeated Thread threads = 1;
+  int32 total_count = 2;
+  bool has_more = 3;
+}
+
+message GetThreadsFromFollowedUsersRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetLikedThreadsRequest {
+  string userId = 1;
+}
+
+// New message types for working with multiple categories
+message AddCategoriesToThreadRequest {
+  string thread_id = 1;
+  repeated string category_ids = 2;
+}
+
+message AddCategoriesToThreadResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Category categories = 3;
+}
+
+message GetThreadCategoriesRequest {
+  string thread_id = 1;
+}
+
+message GetThreadCategoriesResponse {
+  bool success = 1;
+  repeated Category categories = 2;
+}
+

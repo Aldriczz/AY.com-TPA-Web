@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package message;
+
+option go_package = "gitHub.com/Aldriczz/AY.com-backend/common/proto/message;message";
+
+import "google/protobuf/timestamp.proto";
+
+service MessageService {
+  rpc CreateConversation(CreateConversationRequest) returns (Conversation);
+  rpc AddParticipantToConversation(AddParticipantRequest) returns (AddParticipantResponse);
+  rpc RemoveParticipantFromConversation(RemoveParticipantRequest) returns (RemoveParticipantResponse);
+  rpc SendMessage(SendMessageRequest) returns (Message);
+  rpc UnsendMessage(UnsendMessageRequest) returns (UnsendMessageResponse);
+  rpc GetConversations(GetConversationsRequest) returns (GetConversationsResponse);
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc GetConversationById(GetConversationRequest) returns (ConversationWithDetails);
+  rpc DeleteConversation(DeleteConversationRequest) returns (DeleteConversationResponse);
+}
+
+message UserMessage {
+  string user_id = 1;
+  string name = 2;
+  string username = 3;
+  string profile_picture_url = 4;
+  bool is_verified = 5;
+}
+
+message Conversation {
+  string conversation_id = 1;
+  bool is_group = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  repeated UserMessage participants = 5;
+  Message last_message = 6;
+}
+
+message CreateConversationRequest {
+  bool is_group = 1;
+  repeated string participant_ids = 2;
+}
+
+message AddParticipantRequest {
+  string conversation_id = 1;
+  string user_id = 2;
+}
+
+message AddParticipantResponse {
+  bool success = 1;
+  string message = 2;
+  string participant_id = 3;
+}
+
+message RemoveParticipantRequest {
+  string conversation_id = 1;
+  string user_id = 2;
+}
+
+message RemoveParticipantResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Message {
+  string message_id = 1;
+  string conversation_id = 2;
+  string sender_id = 3;
+  string content = 4;
+  bool is_unsent = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  repeated MessageMedia media = 8;
+  UserMessage sender = 9;
+}
+
+message MessageMedia {
+  string media_id = 1;
+  string message_id = 2;
+  string media_url = 3;
+  string media_type = 4; 
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message SendMessageRequest {
+  string conversation_id = 1;
+  string sender_id = 2;
+  string content = 3;
+  repeated bytes media_files = 4;
+  repeated string media_types = 5;
+}
+
+message UnsendMessageRequest {
+  string message_id = 1;
+  string requester_id = 2;
+}
+
+message UnsendMessageResponse {
+  bool success = 1;
+  string message = 2;
+  string message_id = 3;
+  string conversation_id = 4;
+}
+
+message GetConversationsRequest {
+  string user_id = 1;
+}
+
+message GetConversationsResponse {
+  repeated Conversation conversations = 1;
+}
+
+message GetMessagesRequest {
+  string conversation_id = 1;
+  string user_id = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GetMessagesResponse {
+  repeated Message messages = 1;
+  int32 total_count = 2;
+  bool has_more = 3;
+}
+
+message GetConversationRequest {
+  string conversation_id = 1;
+  string requester_id = 2;
+}
+
+message ConversationWithDetails {
+  string conversation_id = 1;
+  bool is_group = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  repeated UserMessage participants = 5;
+  Message last_message = 6;
+}
+
+message DeleteConversationRequest {
+  string conversation_id = 1;
+  string requester_id = 2;
+}
+
+message DeleteConversationResponse {
+  bool success = 1;
+  string message = 2;
+}
