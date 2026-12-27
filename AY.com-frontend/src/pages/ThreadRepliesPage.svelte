@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { User } from "../lib/interface/interfaces";
+    import PageLoading from "../components/PageLoading.svelte";
     import SideLayout from "../components/layouts/SideLayout.svelte";
     import ThreadReplies from "../components/layouts/ThreadReplies.svelte";
 
@@ -11,14 +12,14 @@
 
     const currentPath = `/threadReplies/${id}`;
 
-    console.log("ThreadRepliesPage received id:", id);
-
 </script>
 
 {#if isLoading}
-    <p>Loading...</p>
+    <PageLoading />
 {:else if user}
-    <SideLayout component={ThreadReplies} {user} {id} {currentPath} />
+    <SideLayout {user} {currentPath}>
+      <ThreadReplies {user} {id} />
+    </SideLayout>
 {:else}
     <p>User not found.</p>
 {/if}

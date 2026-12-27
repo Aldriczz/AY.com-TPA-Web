@@ -35,6 +35,7 @@ type ConnectionManager struct {
 type Client struct {
 	userId         string
 	conn           *websocket.Conn
+	// send is never closed: several goroutines write to it. writePump stops when conn closes.
 	send           chan []byte
 	connectionTime time.Time
 }
@@ -51,11 +52,16 @@ const (
 	MessageTypeError            = "error"
 )
 
+// AllowedOrigin is the web client allowed to call the API from a browser.
+const AllowedOrigin = "http://localhost:5173"
+
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		return true
+		// Only browsers send Origin; other clients still need a valid token.
+		origin := r.Header.Get("Origin")
+		return origin == "" || origin == AllowedOrigin
 	},
 }
 
@@ -156,7 +162,7 @@ func (h *WebSocketHandler) validateToken(token string, userId string) bool {
 	}
 
 	if resp.UserId != userId {
-		log.Printf("Token validation failed or userId mismatch: %v", resp)
+		log.Printf("Token does not belong to user %s", userId)
 		return false
 	}
 
@@ -184,7 +190,6 @@ func (h *WebSocketHandler) readPump(client *Client) {
 	defer func() {
 		h.connections.unregisterClient(client)
 		client.conn.Close()
-		close(client.send)
 	}()
 
 	client.conn.SetReadLimit(512 * 1024) // 512 KB
@@ -222,26 +227,10 @@ func (client *Client) writePump() {
 
 	for {
 		select {
-		case message, ok := <-client.send:
+		case message := <-client.send:
 			client.conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
-			if !ok {
-				client.conn.WriteMessage(websocket.CloseMessage, []byte{})
-				return
-			}
-
-			w, err := client.conn.NextWriter(websocket.TextMessage)
-			if err != nil {
-				return
-			}
-			w.Write(message)
-
-			n := len(client.send)
-			for i := 0; i < n; i++ {
-				w.Write([]byte{'\n'})
-				w.Write(<-client.send)
-			}
-
-			if err := w.Close(); err != nil {
+			// One event per frame: the browser parses each frame as a single JSON document.
+			if err := client.conn.WriteMessage(websocket.TextMessage, message); err != nil {
 				return
 			}
 
@@ -260,7 +249,6 @@ func (cm *ConnectionManager) registerClient(client *Client) {
 
 	if existingClient, isExist := cm.clients[client.userId]; isExist {
 		existingClient.conn.Close()
-		close(existingClient.send)
 
 		for convId, clients := range cm.conversationSubs {
 			if _, isExist := clients[client.userId]; isExist {
@@ -276,7 +264,8 @@ func (cm *ConnectionManager) unregisterClient(client *Client) {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
 
-	if _, ok := cm.clients[client.userId]; ok {
+	// A reconnect may already have replaced this client; its successor must stay registered.
+	if cm.clients[client.userId] == client {
 		delete(cm.clients, client.userId)
 
 		for convId, clients := range cm.conversationSubs {
@@ -389,12 +378,12 @@ func (h *WebSocketHandler) handleSendMessage(client *Client, data interface{}) {
 
 	if err != nil {
 		log.Printf("Error detecting spam: %v", err)
+		h.sendErrorMessage(client, notSentUnchecked)
 		return
 	}
 
 	if isSpam {
-		log.Printf("Spam detected: %s", content)
-		h.sendErrorMessage(client, "Spam message detected")
+		h.sendErrorMessage(client, notSentSpam)
 		return
 	}
 
@@ -404,18 +393,15 @@ func (h *WebSocketHandler) handleSendMessage(client *Client, data interface{}) {
 		Content:        content,
 	}
 
-	log.Printf("Sending message: %s", content)
-
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	resp, err := h.messageClient.SendMessage(ctx, &req)
 	if err != nil {
 		log.Printf("Error sending message: %v", err)
+		h.sendErrorMessage(client, "Your message was not sent. Please try again later.")
 		return
 	}
-
-	log.Printf("Message sent: %s", resp.Content)
 
 	h.broadcastNewMessage(resp, conversationId)
 }
@@ -433,10 +419,19 @@ func (h *WebSocketHandler) handleJoinConversation(client *Client, data interface
 		return
 	}
 
-	h.connections.joinConversation(client, conversationId)
-
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+
+	if _, err := h.messageClient.GetConversationById(ctx, &pb_message.GetConversationRequest{
+		ConversationId: conversationId,
+		RequesterId:    client.userId,
+	}); err != nil {
+		log.Printf("Join refused: %v", err)
+		h.sendErrorMessage(client, "You are not a participant in this conversation")
+		return
+	}
+
+	h.connections.joinConversation(client, conversationId)
 
 	resp, err := h.messageClient.GetMessages(ctx, &pb_message.GetMessagesRequest{
 		ConversationId: conversationId,

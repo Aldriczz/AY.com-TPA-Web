@@ -7,7 +7,6 @@ export const messageAPI = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log(response);
         return response;
     },
 
@@ -23,7 +22,6 @@ export const messageAPI = {
         userIds: string[],
         isGroup: boolean = false,
     ): Promise<ResponseFormat> {
-        console.log(userIds);
         const response = await fetchAPI<ResponseFormat>("/message/conversation", {
             method: "POST",
             requiresAuth: true,

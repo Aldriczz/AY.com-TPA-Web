@@ -7,16 +7,17 @@ RUN go mod download
 
 COPY services/thread-service ./services/thread-service
 COPY common ./common
-COPY .env .env
 
-RUN CGO_ENABLED=0 GOOS=linux go build -o thread-service ./services/thread-service/cmd/main.go
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 GOOS=linux go build -o thread-service ./services/thread-service/cmd/main.go
 
-FROM alpine:latest
+FROM alpine:3.21
 
 WORKDIR /app
 
 COPY --from=builder /app/thread-service .
 
 EXPOSE 50052
+
+USER nobody
 
 CMD ["./thread-service"]

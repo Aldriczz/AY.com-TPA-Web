@@ -22,6 +22,309 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/auth/forgot-password/get-question": {
+            "post": {
+                "description": "Get the security question for a user to validate their identity",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Get security question by email",
+                "parameters": [
+                    {
+                        "description": "Email data",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/forgot-password/reset-password": {
+            "post": {
+                "description": "Reset a user's password after validating their identity",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Reset password",
+                "parameters": [
+                    {
+                        "description": "Password reset data",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/forgot-password/validate-answer": {
+            "post": {
+                "description": "Validate the answer to a security question for password reset",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Validate security answer",
+                "parameters": [
+                    {
+                        "description": "Security answer data",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/google": {
+            "post": {
+                "description": "Authenticate user with Google OAuth and return JWT token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Google OAuth Login",
+                "parameters": [
+                    {
+                        "description": "Google OAuth credentials",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.GoogleOAuthRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TokenResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/google/signup": {
+            "post": {
+                "description": "Register user with Google OAuth and return JWT token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Google OAuth Signup",
+                "parameters": [
+                    {
+                        "description": "Google OAuth credentials",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.GoogleOAuthRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.TokenResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/auth/login": {
             "post": {
                 "description": "Authenticate user and return JWT token",
@@ -42,7 +345,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.LoginRequest"
+                            "$ref": "#/definitions/models.LoginRequest"
                         }
                     }
                 ],
@@ -52,13 +355,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.TokenResponse"
+                                            "$ref": "#/definitions/models.TokenResponse"
                                         }
                                     }
                                 }
@@ -75,8 +378,129 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/send-verification-code": {
+            "post": {
+                "description": "Send a verification code to the user's email",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Send verification code",
+                "parameters": [
+                    {
+                        "description": "Email data",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
                             "type": "object",
-                            "additionalProperties": true
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/validate-verification-code": {
+            "post": {
+                "description": "Validate a verification code sent to the user's email",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Validate verification code",
+                "parameters": [
+                    {
+                        "description": "Verification data",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -103,13 +527,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_auth.ValidateTokenResponse"
+                                            "$ref": "#/definitions/proto.ValidateTokenResponse"
                                         }
                                     }
                                 }
@@ -146,7 +570,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
@@ -154,7 +578,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category"
+                                                "$ref": "#/definitions/thread.Category"
                                             }
                                         }
                                     }
@@ -165,7 +589,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -194,7 +618,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.CreateCategoryRequest"
+                            "$ref": "#/definitions/thread.CreateCategoryRequest"
                         }
                     }
                 ],
@@ -204,13 +628,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category"
+                                            "$ref": "#/definitions/thread.Category"
                                         }
                                     }
                                 }
@@ -220,19 +644,93 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
             }
         },
         "/categories/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update an existing thread category by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "categories"
+                ],
+                "summary": "Update a thread category",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Category ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated category details",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thread.UpdateCategoryRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thread.Category"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            },
             "delete": {
                 "security": [
                     {
@@ -260,19 +758,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
-                    "501": {
-                        "description": "Not Implemented",
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -325,13 +823,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse"
+                                            "$ref": "#/definitions/community.GetAllCommunitiesResponse"
                                         }
                                     }
                                 }
@@ -341,7 +839,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -413,13 +911,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community"
+                                            "$ref": "#/definitions/community.Community"
                                         }
                                     }
                                 }
@@ -429,13 +927,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -462,13 +960,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCategoriesResponse"
+                                            "$ref": "#/definitions/community.GetAllCategoriesResponse"
                                         }
                                     }
                                 }
@@ -478,7 +976,300 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/community/category": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Create a new community category",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Create category",
+                "parameters": [
+                    {
+                        "description": "Category creation data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/community.CreateCategoryRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/community.CategoryResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/community/category/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update category details",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Update category",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Category ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Category update data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/community.UpdateCategoryRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/community.CategoryResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Delete a category",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Delete category",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Category ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/community/communityRequests/{community_id}/approve": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Approve a pending community request",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Approve community request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community request ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/community.BasicResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/community/communityRequests/{community_id}/reject": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Reject a pending community request",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "community"
+                ],
+                "summary": "Reject community request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Community request ID",
+                        "name": "community_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/community.BasicResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -531,13 +1322,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse"
+                                            "$ref": "#/definitions/community.GetAllCommunitiesResponse"
                                         }
                                     }
                                 }
@@ -547,13 +1338,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -606,13 +1397,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse"
+                                            "$ref": "#/definitions/community.GetAllCommunitiesResponse"
                                         }
                                     }
                                 }
@@ -622,13 +1413,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -664,13 +1455,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest"
+                                            "$ref": "#/definitions/community.JoinRequest"
                                         }
                                     }
                                 }
@@ -680,13 +1471,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -722,13 +1513,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest"
+                                            "$ref": "#/definitions/community.JoinRequest"
                                         }
                                     }
                                 }
@@ -738,13 +1529,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -780,13 +1571,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community"
+                                            "$ref": "#/definitions/community.Community"
                                         }
                                     }
                                 }
@@ -796,125 +1587,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
-                        }
-                    }
-                }
-            },
-            "put": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Update community details",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "community"
-                ],
-                "summary": "Update community",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Community ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "Community update data",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateCommunityRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Delete a community (only available to owner)",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "community"
-                ],
-                "summary": "Delete community",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Community ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -950,13 +1629,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest"
+                                            "$ref": "#/definitions/community.JoinRequest"
                                         }
                                     }
                                 }
@@ -966,19 +1645,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1012,25 +1691,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1073,13 +1752,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember"
+                                            "$ref": "#/definitions/community.CommunityMember"
                                         }
                                     }
                                 }
@@ -1089,13 +1768,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1131,13 +1810,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunityMembersResponse"
+                                            "$ref": "#/definitions/community.GetAllCommunityMembersResponse"
                                         }
                                     }
                                 }
@@ -1147,13 +1826,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1214,13 +1893,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMembersByRoleResponse"
+                                            "$ref": "#/definitions/community.GetCommunityMembersByRoleResponse"
                                         }
                                     }
                                 }
@@ -1230,13 +1909,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1272,7 +1951,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateMemberRoleRequest"
+                            "$ref": "#/definitions/community.UpdateMemberRoleRequest"
                         }
                     }
                 ],
@@ -1282,13 +1961,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember"
+                                            "$ref": "#/definitions/community.CommunityMember"
                                         }
                                     }
                                 }
@@ -1298,13 +1977,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1340,13 +2019,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMemberCountResponse"
+                                            "$ref": "#/definitions/community.GetCommunityMemberCountResponse"
                                         }
                                     }
                                 }
@@ -1356,13 +2035,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1410,13 +2089,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember"
+                                            "$ref": "#/definitions/community.CommunityMember"
                                         }
                                     }
                                 }
@@ -1426,13 +2105,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1468,13 +2147,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CheckMembershipStatusResponse"
+                                            "$ref": "#/definitions/community.CheckMembershipStatusResponse"
                                         }
                                     }
                                 }
@@ -1484,19 +2163,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1544,13 +2223,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember"
+                                            "$ref": "#/definitions/community.CommunityMember"
                                         }
                                     }
                                 }
@@ -1560,13 +2239,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1620,13 +2299,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllJoinRequestsResponse"
+                                            "$ref": "#/definitions/community.GetAllJoinRequestsResponse"
                                         }
                                     }
                                 }
@@ -1636,13 +2315,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1678,13 +2357,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunityMembersResponse"
+                                            "$ref": "#/definitions/community.GetAllCommunityMembersResponse"
                                         }
                                     }
                                 }
@@ -1694,13 +2373,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1731,7 +2410,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.CreateConversationRequest"
+                            "$ref": "#/definitions/message.CreateConversationRequest"
                         }
                     }
                 ],
@@ -1741,13 +2420,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation"
+                                            "$ref": "#/definitions/message.Conversation"
                                         }
                                     }
                                 }
@@ -1757,19 +2436,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1800,7 +2479,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.AddParticipantRequest"
+                            "$ref": "#/definitions/message.AddParticipantRequest"
                         }
                     }
                 ],
@@ -1810,13 +2489,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation"
+                                            "$ref": "#/definitions/message.Conversation"
                                         }
                                     }
                                 }
@@ -1826,13 +2505,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1863,7 +2542,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.RemoveParticipantRequest"
+                            "$ref": "#/definitions/message.RemoveParticipantRequest"
                         }
                     }
                 ],
@@ -1873,13 +2552,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation"
+                                            "$ref": "#/definitions/message.Conversation"
                                         }
                                     }
                                 }
@@ -1889,13 +2568,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1931,13 +2610,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation"
+                                            "$ref": "#/definitions/message.Conversation"
                                         }
                                     }
                                 }
@@ -1947,19 +2626,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -1991,25 +2670,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2043,25 +2722,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2088,7 +2767,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
@@ -2096,7 +2775,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation"
+                                                "$ref": "#/definitions/message.Conversation"
                                             }
                                         }
                                     }
@@ -2107,13 +2786,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2177,13 +2856,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message"
+                                            "$ref": "#/definitions/message.Message"
                                         }
                                     }
                                 }
@@ -2193,19 +2872,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2236,7 +2921,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UnsendMessageRequest"
+                            "$ref": "#/definitions/message.UnsendMessageRequest"
                         }
                     }
                 ],
@@ -2246,13 +2931,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message"
+                                            "$ref": "#/definitions/message.Message"
                                         }
                                     }
                                 }
@@ -2262,19 +2947,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2310,13 +2995,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.GetNotificationsByRecepientIdResponse"
+                                            "$ref": "#/definitions/notification.GetNotificationsByRecepientIdResponse"
                                         }
                                     }
                                 }
@@ -2326,7 +3011,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2374,13 +3059,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse"
+                                            "$ref": "#/definitions/thread.GetAllThreadsResponse"
                                         }
                                     }
                                 }
@@ -2390,7 +3075,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2464,9 +3149,13 @@ const docTemplate = `{
                         "in": "formData"
                     },
                     {
-                        "type": "string",
-                        "description": "Category ID",
-                        "name": "categoryId",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "Category IDs (multiple allowed)",
+                        "name": "categoryIds",
                         "in": "formData"
                     },
                     {
@@ -2492,19 +3181,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2531,13 +3220,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse"
+                                            "$ref": "#/definitions/thread.GetAllThreadsResponse"
                                         }
                                     }
                                 }
@@ -2547,7 +3236,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2578,7 +3267,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.BookmarkThreadRequest"
+                            "$ref": "#/definitions/thread.BookmarkThreadRequest"
                         }
                     }
                 ],
@@ -2586,19 +3275,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2634,7 +3323,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
@@ -2642,7 +3331,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                                                "$ref": "#/definitions/thread.Thread"
                                             }
                                         }
                                     }
@@ -2653,7 +3342,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2695,13 +3384,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse"
+                                            "$ref": "#/definitions/thread.GetAllThreadsResponse"
                                         }
                                     }
                                 }
@@ -2711,7 +3400,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2787,7 +3476,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.LikeThreadRequest"
+                            "$ref": "#/definitions/thread.LikeThreadRequest"
                         }
                     }
                 ],
@@ -2795,19 +3484,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2843,7 +3532,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
@@ -2851,7 +3540,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                                                "$ref": "#/definitions/thread.Thread"
                                             }
                                         }
                                     }
@@ -2862,7 +3551,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2875,14 +3564,14 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Retrieve threads with pagination",
+                "description": "Retrieve user with pagination",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "thread"
                 ],
-                "summary": "Get paginated threads",
+                "summary": "Get paginated user",
                 "parameters": [
                     {
                         "type": "integer",
@@ -2913,13 +3602,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -2955,13 +3644,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsRepliesResponse"
+                                            "$ref": "#/definitions/thread.GetAllThreadsRepliesResponse"
                                         }
                                     }
                                 }
@@ -2971,7 +3660,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3002,7 +3691,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PinThreadRequest"
+                            "$ref": "#/definitions/thread.PinThreadRequest"
                         }
                     }
                 ],
@@ -3012,13 +3701,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                                            "$ref": "#/definitions/thread.Thread"
                                         }
                                     }
                                 }
@@ -3028,13 +3717,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3065,7 +3754,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.RetweetThreadRequest"
+                            "$ref": "#/definitions/thread.RetweetThreadRequest"
                         }
                     }
                 ],
@@ -3073,19 +3762,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3121,13 +3810,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetThreadsByUserIdResponse"
+                                            "$ref": "#/definitions/thread.GetThreadsByUserIdResponse"
                                         }
                                     }
                                 }
@@ -3137,13 +3826,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3179,13 +3868,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                                            "$ref": "#/definitions/thread.Thread"
                                         }
                                     }
                                 }
@@ -3195,13 +3884,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3236,25 +3925,71 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/topUsers": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a list of top three users by followers",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get top three users by followers",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/user.User"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3281,7 +4016,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
@@ -3289,7 +4024,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User"
+                                                "$ref": "#/definitions/user.User"
                                             }
                                         }
                                     }
@@ -3300,7 +4035,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3395,13 +4130,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User"
+                                            "$ref": "#/definitions/user.User"
                                         }
                                     }
                                 }
@@ -3411,13 +4146,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3453,13 +4188,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.User"
+                                            "$ref": "#/definitions/models.User"
                                         }
                                     }
                                 }
@@ -3469,13 +4204,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3506,7 +4241,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.FollowUserRequest"
+                            "$ref": "#/definitions/user.FollowUserRequest"
                         }
                     }
                 ],
@@ -3516,7 +4251,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
@@ -3535,13 +4270,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3568,13 +4303,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User"
+                                            "$ref": "#/definitions/user.User"
                                         }
                                     }
                                 }
@@ -3584,13 +4319,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3626,13 +4361,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                                    "$ref": "#/definitions/utils.ResponseFormat"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User"
+                                            "$ref": "#/definitions/user.User"
                                         }
                                     }
                                 }
@@ -3642,13 +4377,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3731,19 +4466,794 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/user/{id}/preferences": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get font preferences for a user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get user preferences",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.UserPreference"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update font preferences for a user",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Update user preferences",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "User preferences",
+                        "name": "preferences",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.UpdateUserPreferenceRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.UserPreference"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/ban": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Ban a user for inappropriate behavior",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Ban a user",
+                "parameters": [
+                    {
+                        "description": "Ban user request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.BanUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/block": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Block a user by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Block a user",
+                "parameters": [
+                    {
+                        "description": "Block user request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.BlockUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/user.BlockedUser"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/blocked/{userId}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get a list of users blocked by the current user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get blocked users",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/user.BlockedUser"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/premium/accept": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Accept a premium account request",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Accept premium request",
+                "parameters": [
+                    {
+                        "description": "Accept premium request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.PremiumRequestStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/premium/reject": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Reject a premium account request",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Reject premium request",
+                "parameters": [
+                    {
+                        "description": "Reject premium request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.PremiumRequestStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/premium/requests": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get a list of all premium account requests",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get all premium requests",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by status (pending, approved, rejected)",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Create a premium account requests",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Create all premium requests",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/report": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Report a user for inappropriate behavior",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Report a user",
+                "parameters": [
+                    {
+                        "description": "Report user request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.ReportUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/report/accept": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Accept a user report and ban the user",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Accept reported user",
+                "parameters": [
+                    {
+                        "description": "Accept report request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.ReportStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/report/reject": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Reject a user report",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Reject reported user",
+                "parameters": [
+                    {
+                        "description": "Reject report request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.ReportStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/reported": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Get a list of users reported",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Get reported users",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.ResponseFormat"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/user.User"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/unban": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Unban a user for inappropriate behavior",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Unban a user",
+                "parameters": [
+                    {
+                        "description": "Unban user request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.UnbanUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/unblock": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Unblock a previously blocked user",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Unblock a user",
+                "parameters": [
+                    {
+                        "description": "Unblock user request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.BlockUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3785,13 +5295,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat"
+                            "$ref": "#/definitions/utils.ResponseFormat"
                         }
                     }
                 }
@@ -3824,279 +5334,26 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "gin.H": {
-            "type": "object",
-            "additionalProperties": {}
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.BlockedUser": {
+        "community.BasicResponse": {
             "type": "object",
             "properties": {
-                "blockId": {
+                "message": {
                     "type": "string"
                 },
-                "blockedUserId": {
-                    "type": "string"
-                },
-                "blockerUserId": {
-                    "type": "string"
-                },
-                "createdAt": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.FollowRelationship": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "followerId": {
-                    "type": "string"
-                },
-                "followingId": {
-                    "type": "string"
-                },
-                "relationshipId": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.LoginRequest": {
-            "type": "object",
-            "required": [
-                "email",
-                "password"
-            ],
-            "properties": {
-                "email": {
-                    "type": "string"
-                },
-                "password": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.NewsletterSubscription": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "isSubscribed": {
-                    "type": "boolean"
-                },
-                "subscriptionId": {
-                    "type": "string"
-                },
-                "updatedAt": {
-                    "type": "string"
-                },
-                "userId": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.NotificationPreference": {
-            "type": "object",
-            "properties": {
-                "communityNotifications": {
-                    "type": "boolean"
-                },
-                "followNotifications": {
-                    "type": "boolean"
-                },
-                "likeNotifications": {
-                    "type": "boolean"
-                },
-                "mentionNotifications": {
-                    "type": "boolean"
-                },
-                "preferenceId": {
-                    "type": "string"
-                },
-                "repostNotifications": {
-                    "type": "boolean"
-                },
-                "userId": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.PremiumRequest": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "facePictureUrl": {
-                    "type": "string"
-                },
-                "reason": {
-                    "type": "string"
-                },
-                "requestId": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "updatedAt": {
-                    "type": "string"
-                },
-                "userId": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.TokenResponse": {
-            "type": "object",
-            "properties": {
-                "access_token": {
-                    "type": "string"
-                },
-                "expires_in": {
-                    "type": "integer"
-                },
-                "refresh_token": {
-                    "type": "string"
-                },
-                "token_type": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_models.User": {
-            "type": "object",
-            "properties": {
-                "bannerUrl": {
-                    "type": "string"
-                },
-                "bio": {
-                    "type": "string"
-                },
-                "blockedUsers": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.BlockedUser"
-                    }
-                },
-                "createdAt": {
-                    "type": "string"
-                },
-                "dateOfBirth": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "followers": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.FollowRelationship"
-                    }
-                },
-                "followersCount": {
-                    "type": "integer"
-                },
-                "following": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.FollowRelationship"
-                    }
-                },
-                "followingCount": {
-                    "type": "integer"
-                },
-                "gender": {
-                    "type": "string"
-                },
-                "isAdmin": {
-                    "type": "boolean"
-                },
-                "isBanned": {
-                    "type": "boolean"
-                },
-                "isDeactivated": {
-                    "type": "boolean"
-                },
-                "isPremium": {
-                    "type": "boolean"
-                },
-                "isPrivate": {
-                    "type": "boolean"
-                },
-                "isVerified": {
-                    "type": "boolean"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "newsletterSubscriptions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.NewsletterSubscription"
-                    }
-                },
-                "notificationPreference": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.NotificationPreference"
-                },
-                "premiumRequests": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_models.PremiumRequest"
-                    }
-                },
-                "profilePictureUrl": {
-                    "type": "string"
-                },
-                "security_answer": {
-                    "type": "string"
-                },
-                "security_question": {
-                    "type": "string"
-                },
-                "updatedAt": {
-                    "type": "string"
-                },
-                "userId": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
-                }
-            }
-        },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_auth.ValidateTokenResponse": {
-            "type": "object",
-            "properties": {
-                "banner_url": {
-                    "type": "string"
-                },
-                "email": {
-                    "type": "string"
-                },
-                "is_admin": {
-                    "type": "boolean"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "profile_picture_url": {
-                    "type": "string"
-                },
-                "user_id": {
-                    "type": "string"
-                },
-                "username": {
-                    "type": "string"
-                },
-                "valid": {
+                "success": {
                     "type": "boolean"
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CheckMembershipStatusResponse": {
+        "community.CategoryResponse": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "$ref": "#/definitions/community.CommunityCategory"
+                }
+            }
+        },
+        "community.CheckMembershipStatusResponse": {
             "type": "object",
             "properties": {
                 "role": {
@@ -4109,11 +5366,11 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community": {
+        "community.Community": {
             "type": "object",
             "properties": {
                 "Category": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityCategory"
+                    "$ref": "#/definitions/community.CommunityCategory"
                 },
                 "banner_url": {
                     "type": "string"
@@ -4162,7 +5419,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityCategory": {
+        "community.CommunityCategory": {
             "type": "object",
             "properties": {
                 "category_id": {
@@ -4179,7 +5436,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember": {
+        "community.CommunityMember": {
             "type": "object",
             "properties": {
                 "community_id": {
@@ -4220,13 +5477,21 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCategoriesResponse": {
+        "community.CreateCategoryRequest": {
+            "type": "object",
+            "properties": {
+                "category_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "community.GetAllCategoriesResponse": {
             "type": "object",
             "properties": {
                 "categories": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityCategory"
+                        "$ref": "#/definitions/community.CommunityCategory"
                     }
                 },
                 "total": {
@@ -4234,13 +5499,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunitiesResponse": {
+        "community.GetAllCommunitiesResponse": {
             "type": "object",
             "properties": {
                 "communities": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.Community"
+                        "$ref": "#/definitions/community.Community"
                     }
                 },
                 "has_more": {
@@ -4254,13 +5519,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllCommunityMembersResponse": {
+        "community.GetAllCommunityMembersResponse": {
             "type": "object",
             "properties": {
                 "members": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember"
+                        "$ref": "#/definitions/community.CommunityMember"
                     }
                 },
                 "total": {
@@ -4268,13 +5533,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetAllJoinRequestsResponse": {
+        "community.GetAllJoinRequestsResponse": {
             "type": "object",
             "properties": {
                 "requests": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest"
+                        "$ref": "#/definitions/community.JoinRequest"
                     }
                 },
                 "total": {
@@ -4282,7 +5547,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMemberCountResponse": {
+        "community.GetCommunityMemberCountResponse": {
             "type": "object",
             "properties": {
                 "count": {
@@ -4290,13 +5555,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.GetCommunityMembersByRoleResponse": {
+        "community.GetCommunityMembersByRoleResponse": {
             "type": "object",
             "properties": {
                 "members": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_community.CommunityMember"
+                        "$ref": "#/definitions/community.CommunityMember"
                     }
                 },
                 "total": {
@@ -4304,7 +5569,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.JoinRequest": {
+        "community.JoinRequest": {
             "type": "object",
             "properties": {
                 "community_id": {
@@ -4345,36 +5610,18 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateCommunityRequest": {
+        "community.UpdateCategoryRequest": {
             "type": "object",
             "properties": {
-                "banner_url": {
+                "category_id": {
                     "type": "string"
                 },
-                "category": {
-                    "type": "string"
-                },
-                "community_id": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "logo_url": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "rule_description": {
-                    "type": "string"
-                },
-                "user_id": {
+                "category_name": {
                     "type": "string"
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_community.UpdateMemberRoleRequest": {
+        "community.UpdateMemberRoleRequest": {
             "type": "object",
             "properties": {
                 "member_id": {
@@ -4385,7 +5632,11 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.AddParticipantRequest": {
+        "gin.H": {
+            "type": "object",
+            "additionalProperties": {}
+        },
+        "message.AddParticipantRequest": {
             "type": "object",
             "properties": {
                 "conversation_id": {
@@ -4396,7 +5647,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Conversation": {
+        "message.Conversation": {
             "type": "object",
             "properties": {
                 "conversation_id": {
@@ -4409,12 +5660,12 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "last_message": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message"
+                    "$ref": "#/definitions/message.Message"
                 },
                 "participants": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UserMessage"
+                        "$ref": "#/definitions/message.UserMessage"
                     }
                 },
                 "updated_at": {
@@ -4422,7 +5673,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.CreateConversationRequest": {
+        "message.CreateConversationRequest": {
             "type": "object",
             "properties": {
                 "is_group": {
@@ -4436,7 +5687,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.Message": {
+        "message.Message": {
             "type": "object",
             "properties": {
                 "content": {
@@ -4454,14 +5705,14 @@ const docTemplate = `{
                 "media": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.MessageMedia"
+                        "$ref": "#/definitions/message.MessageMedia"
                     }
                 },
                 "message_id": {
                     "type": "string"
                 },
                 "sender": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UserMessage"
+                    "$ref": "#/definitions/message.UserMessage"
                 },
                 "sender_id": {
                     "type": "string"
@@ -4471,7 +5722,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.MessageMedia": {
+        "message.MessageMedia": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4491,7 +5742,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.RemoveParticipantRequest": {
+        "message.RemoveParticipantRequest": {
             "type": "object",
             "properties": {
                 "conversation_id": {
@@ -4502,7 +5753,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UnsendMessageRequest": {
+        "message.UnsendMessageRequest": {
             "type": "object",
             "properties": {
                 "message_id": {
@@ -4513,7 +5764,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_message.UserMessage": {
+        "message.UserMessage": {
             "type": "object",
             "properties": {
                 "is_verified": {
@@ -4533,18 +5784,427 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.GetNotificationsByRecepientIdResponse": {
+        "models.BanUserRequest": {
+            "type": "object",
+            "properties": {
+                "requester_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.BlockUserRequest": {
+            "type": "object",
+            "properties": {
+                "blocked_user_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.BlockedUser": {
+            "type": "object",
+            "properties": {
+                "blockId": {
+                    "type": "string"
+                },
+                "blockedUser": {
+                    "$ref": "#/definitions/models.User"
+                },
+                "blockedUserId": {
+                    "type": "string"
+                },
+                "blockerUserId": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.FollowRelationship": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "followerId": {
+                    "type": "string"
+                },
+                "followingId": {
+                    "type": "string"
+                },
+                "relationshipId": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.GoogleOAuthRequest": {
+            "type": "object",
+            "properties": {
+                "accessToken": {
+                    "type": "string"
+                },
+                "tokenId": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.LoginRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "password"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.NewsletterSubscription": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "isSubscribed": {
+                    "type": "boolean"
+                },
+                "subscriptionId": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.NotificationPreference": {
+            "type": "object",
+            "properties": {
+                "communityNotifications": {
+                    "type": "boolean"
+                },
+                "followNotifications": {
+                    "type": "boolean"
+                },
+                "likeNotifications": {
+                    "type": "boolean"
+                },
+                "mentionNotifications": {
+                    "type": "boolean"
+                },
+                "preferenceId": {
+                    "type": "string"
+                },
+                "repostNotifications": {
+                    "type": "boolean"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.PremiumRequest": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "facePictureUrl": {
+                    "type": "string"
+                },
+                "nonce": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "requestId": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "user": {
+                    "$ref": "#/definitions/models.User"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.PremiumRequestStatusRequest": {
+            "type": "object",
+            "properties": {
+                "request_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.ReportStatusRequest": {
+            "type": "object",
+            "properties": {
+                "report_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.ReportUserRequest": {
+            "type": "object",
+            "properties": {
+                "details": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "reported_user_id": {
+                    "type": "string"
+                },
+                "reporter_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.TokenResponse": {
+            "type": "object",
+            "properties": {
+                "access_token": {
+                    "type": "string"
+                },
+                "expires_in": {
+                    "type": "integer"
+                },
+                "refresh_token": {
+                    "type": "string"
+                },
+                "token_type": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.UnbanUserRequest": {
+            "type": "object",
+            "properties": {
+                "requester_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.UpdateUserPreferenceRequest": {
+            "type": "object",
+            "properties": {
+                "font_color": {
+                    "type": "string"
+                },
+                "font_size": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.User": {
+            "type": "object",
+            "properties": {
+                "bannerUrl": {
+                    "type": "string"
+                },
+                "bio": {
+                    "type": "string"
+                },
+                "blockedUsers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.BlockedUser"
+                    }
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "dateOfBirth": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "followers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.FollowRelationship"
+                    }
+                },
+                "followersCount": {
+                    "type": "integer"
+                },
+                "following": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.FollowRelationship"
+                    }
+                },
+                "followingCount": {
+                    "type": "integer"
+                },
+                "gender": {
+                    "type": "string"
+                },
+                "isAdmin": {
+                    "type": "boolean"
+                },
+                "isBanned": {
+                    "type": "boolean"
+                },
+                "isBlocked": {
+                    "type": "boolean"
+                },
+                "isDeactivated": {
+                    "type": "boolean"
+                },
+                "isPremium": {
+                    "type": "boolean"
+                },
+                "isPrivate": {
+                    "type": "boolean"
+                },
+                "isReported": {
+                    "type": "boolean"
+                },
+                "isVerified": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "newsletterSubscriptions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.NewsletterSubscription"
+                    }
+                },
+                "notificationPreference": {
+                    "$ref": "#/definitions/models.NotificationPreference"
+                },
+                "premiumRequests": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.PremiumRequest"
+                    }
+                },
+                "profilePictureUrl": {
+                    "type": "string"
+                },
+                "reportedUsers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.UserReport"
+                    }
+                },
+                "security_answer": {
+                    "type": "string"
+                },
+                "security_question": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userPreference": {
+                    "$ref": "#/definitions/models.UserPreference"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.UserPreference": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "fontColor": {
+                    "type": "string"
+                },
+                "fontSize": {
+                    "type": "string"
+                },
+                "preferenceId": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.UserReport": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "reportId": {
+                    "type": "string"
+                },
+                "reportedUser": {
+                    "$ref": "#/definitions/models.User"
+                },
+                "reportedUserId": {
+                    "type": "string"
+                },
+                "reporterId": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "notification.GetNotificationsByRecepientIdResponse": {
             "type": "object",
             "properties": {
                 "Notifications": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Notification"
+                        "$ref": "#/definitions/notification.Notification"
                     }
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Notification": {
+        "notification.Notification": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4569,11 +6229,11 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "sender": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Sender"
+                    "$ref": "#/definitions/notification.Sender"
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_notification.Sender": {
+        "notification.Sender": {
             "type": "object",
             "properties": {
                 "banner_url": {
@@ -4605,7 +6265,36 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.BookmarkThreadRequest": {
+        "proto.ValidateTokenResponse": {
+            "type": "object",
+            "properties": {
+                "banner_url": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "is_admin": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile_picture_url": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "valid": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "thread.BookmarkThreadRequest": {
             "type": "object",
             "properties": {
                 "thread_id": {
@@ -4616,7 +6305,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category": {
+        "thread.Category": {
             "type": "object",
             "properties": {
                 "category_id": {
@@ -4633,7 +6322,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.CreateCategoryRequest": {
+        "thread.CreateCategoryRequest": {
             "type": "object",
             "properties": {
                 "name": {
@@ -4641,13 +6330,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsRepliesResponse": {
+        "thread.GetAllThreadsRepliesResponse": {
             "type": "object",
             "properties": {
                 "threads": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                        "$ref": "#/definitions/thread.Thread"
                     }
                 },
                 "total_count": {
@@ -4655,13 +6344,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetAllThreadsResponse": {
+        "thread.GetAllThreadsResponse": {
             "type": "object",
             "properties": {
                 "threads": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                        "$ref": "#/definitions/thread.Thread"
                     }
                 },
                 "total_count": {
@@ -4669,13 +6358,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.GetThreadsByUserIdResponse": {
+        "thread.GetThreadsByUserIdResponse": {
             "type": "object",
             "properties": {
                 "threads": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread"
+                        "$ref": "#/definitions/thread.Thread"
                     }
                 },
                 "total_count": {
@@ -4683,7 +6372,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.LikeThreadRequest": {
+        "thread.LikeThreadRequest": {
             "type": "object",
             "properties": {
                 "thread_id": {
@@ -4691,10 +6380,13 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                },
+                "user_thread_id": {
+                    "type": "string"
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PinThreadRequest": {
+        "thread.PinThreadRequest": {
             "type": "object",
             "properties": {
                 "last_pin": {
@@ -4708,7 +6400,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Poll": {
+        "thread.Poll": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4720,7 +6412,7 @@ const docTemplate = `{
                 "options": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PollOption"
+                        "$ref": "#/definitions/thread.PollOption"
                     }
                 },
                 "poll_id": {
@@ -4734,7 +6426,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.PollOption": {
+        "thread.PollOption": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4751,7 +6443,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.RetweetThreadRequest": {
+        "thread.RetweetThreadRequest": {
             "type": "object",
             "properties": {
                 "thread_id": {
@@ -4759,20 +6451,20 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                },
+                "user_thread_id": {
+                    "type": "string"
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Thread": {
+        "thread.Thread": {
             "type": "object",
             "properties": {
                 "categories": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category"
+                        "$ref": "#/definitions/thread.Category"
                     }
-                },
-                "category": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Category"
                 },
                 "community_id": {
                     "type": "string"
@@ -4810,14 +6502,14 @@ const docTemplate = `{
                 "media": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.ThreadMedia"
+                        "$ref": "#/definitions/thread.ThreadMedia"
                     }
                 },
                 "parent_thread_id": {
                     "type": "string"
                 },
                 "poll": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.Poll"
+                    "$ref": "#/definitions/thread.Poll"
                 },
                 "replies_count": {
                     "type": "integer"
@@ -4838,14 +6530,14 @@ const docTemplate = `{
                     "$ref": "#/definitions/timestamppb.Timestamp"
                 },
                 "user": {
-                    "$ref": "#/definitions/gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.UserThread"
+                    "$ref": "#/definitions/thread.UserThread"
                 },
                 "views_count": {
                     "type": "integer"
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.ThreadMedia": {
+        "thread.ThreadMedia": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4865,7 +6557,18 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_thread.UserThread": {
+        "thread.UpdateCategoryRequest": {
+            "type": "object",
+            "properties": {
+                "category_id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thread.UserThread": {
             "type": "object",
             "properties": {
                 "banner_url": {
@@ -4883,6 +6586,9 @@ const docTemplate = `{
                 "is_deactivated": {
                     "type": "boolean"
                 },
+                "is_verified": {
+                    "type": "boolean"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -4897,7 +6603,40 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_user.FollowUserRequest": {
+        "timestamppb.Timestamp": {
+            "type": "object",
+            "properties": {
+                "nanos": {
+                    "description": "Non-negative fractions of a second at nanosecond resolution. Negative\nsecond values with fractions must still have non-negative nanos values\nthat count forward in time. Must be from 0 to 999,999,999\ninclusive.",
+                    "type": "integer"
+                },
+                "seconds": {
+                    "description": "Represents seconds of UTC time since Unix epoch\n1970-01-01T00:00:00Z. Must be from 0001-01-01T00:00:00Z to\n9999-12-31T23:59:59Z inclusive.",
+                    "type": "integer"
+                }
+            }
+        },
+        "user.BlockedUser": {
+            "type": "object",
+            "properties": {
+                "block_id": {
+                    "type": "string"
+                },
+                "blocked_user_details": {
+                    "$ref": "#/definitions/user.User"
+                },
+                "blocked_user_id": {
+                    "type": "string"
+                },
+                "blocker_user_id": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "$ref": "#/definitions/timestamppb.Timestamp"
+                }
+            }
+        },
+        "user.FollowUserRequest": {
             "type": "object",
             "properties": {
                 "followerId": {
@@ -4908,10 +6647,13 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_proto_user.User": {
+        "user.User": {
             "type": "object",
             "properties": {
                 "banner_url": {
+                    "type": "string"
+                },
+                "bio": {
                     "type": "string"
                 },
                 "created_at": {
@@ -4938,6 +6680,9 @@ const docTemplate = `{
                 "is_banned": {
                     "type": "boolean"
                 },
+                "is_blocked": {
+                    "type": "boolean"
+                },
                 "is_deactivated": {
                     "type": "boolean"
                 },
@@ -4948,6 +6693,9 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "is_private": {
+                    "type": "boolean"
+                },
+                "is_reported": {
                     "type": "boolean"
                 },
                 "is_verified": {
@@ -4962,6 +6710,12 @@ const docTemplate = `{
                 "profile_picture_url": {
                     "type": "string"
                 },
+                "security_answer": {
+                    "type": "string"
+                },
+                "security_question": {
+                    "type": "string"
+                },
                 "updated_at": {
                     "$ref": "#/definitions/timestamppb.Timestamp"
                 },
@@ -4973,7 +6727,7 @@ const docTemplate = `{
                 }
             }
         },
-        "gitHub_com_Aldriczz_AY_com-backend_common_utils.ResponseFormat": {
+        "utils.ResponseFormat": {
             "type": "object",
             "properties": {
                 "data": {},
@@ -4982,19 +6736,6 @@ const docTemplate = `{
                 },
                 "success": {
                     "type": "boolean"
-                }
-            }
-        },
-        "timestamppb.Timestamp": {
-            "type": "object",
-            "properties": {
-                "nanos": {
-                    "description": "Non-negative fractions of a second at nanosecond resolution. Negative\nsecond values with fractions must still have non-negative nanos values\nthat count forward in time. Must be from 0 to 999,999,999\ninclusive.",
-                    "type": "integer"
-                },
-                "seconds": {
-                    "description": "Represents seconds of UTC time since Unix epoch\n1970-01-01T00:00:00Z. Must be from 0001-01-01T00:00:00Z to\n9999-12-31T23:59:59Z inclusive.",
-                    "type": "integer"
                 }
             }
         }

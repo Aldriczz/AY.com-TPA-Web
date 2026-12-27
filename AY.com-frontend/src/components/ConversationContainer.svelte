@@ -3,6 +3,8 @@
   import type { Conversation, User } from "../lib/interface/interfaces";
   import { messageAPI } from "../lib/api/message";
   import ConversationItem from "./ConversationItem.svelte";
+  import Icon from "./Icon.svelte";
+  import StateMessage from "./StateMessage.svelte";
   import { conversationsStore, connected } from "../lib/api/websocket";
 
   export let user: User;
@@ -43,9 +45,9 @@
     error = null;
     try {
       const response = await messageAPI.getConversations();
-      if (response.success && response.data) {
+      if (response.success) {
         if (!isWebSocketConnected) {
-          conversations = response.data;
+          conversations = response.data || [];
           filterConversations();
         }
       } else {
@@ -92,40 +94,30 @@
 </script>
 
 <div class="conversation-container">
-  <div class="search-container">
-    <svg viewBox="0 0 24 24" aria-hidden="true" class="search-icon">
-      <g><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z" fill="currentColor"></path></g>
-    </svg>
-    <input
-      type="text"
-      placeholder="Search Direct Messages"
-      bind:value={searchInput}
-      aria-label="Search conversations"
-    />
-  </div>
+  <label class="search">
+    <Icon name="search" size={18} />
+    <span class="sr-only">Search conversations</span>
+    <input type="text" class="input" placeholder="Search conversations" bind:value={searchInput} />
+  </label>
 
   <div class="conversations-list">
     {#if isLoading}
-      <div class="loading-state">
-        <div class="loading-spinner"></div>
-        <p>Loading conversations...</p>
-      </div>
+      <p class="sr-only" role="status">Loading conversations...</p>
+      {#each [0, 1, 2, 3] as i (i)}
+        <div class="waiting" aria-hidden="true">
+          <div class="skeleton-box picture"></div>
+          <div class="skeleton-box line"></div>
+        </div>
+      {/each}
     {:else if error}
-      <div class="error-state">
-        <p>{error}</p>
-        <button type="button" class="retry-button" on:click={retryFetch}>Retry</button>
-      </div>
+      <StateMessage error title="Conversations could not be loaded" text={error} action="Try again" on:action={retryFetch} />
     {:else if filteredConversations.length === 0}
-      <div class="empty-state">
-        <p>{searchInput ? "No conversations match your search" : "No conversations yet"}</p>
-        {#if !searchInput}
-          <button type="button" class="start-conversation-button" on:click={() => dispatch("newConversation")}>
-            Start a conversation
-          </button>
-        {/if}
-      </div>
+      {#if searchInput}
+        <StateMessage title="No match" text="No conversation has this name or word." />
+      {:else}
+        <StateMessage title="No conversations yet" text="Write to one person or to a group." action="Start a conversation" on:action={() => dispatch("newConversation")} />
+      {/if}
     {:else}
-
       {#each filteredConversations as conversation, index (conversation?.conversation_id || index)}
         {#if conversation}
           <ConversationItem
@@ -143,99 +135,41 @@
 <style>
   .conversation-container {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    height: 100%;
-    background-color: var(--bg-primary);
-    border-right: 1px solid var(--border-color);
+    gap: var(--s3);
+    min-height: 0;
   }
 
-  .search-container {
-    position: relative;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 28px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 18px;
-    height: 18px;
-    fill: var(--text-secondary);
-  }
-
-  .search-container input {
-    background-color: var(--bg-secondary);
-    border: none;
-    border-radius: 9999px;
-    width: 100%;
-    padding: 12px 12px 12px 44px;
-    font-size: 15px;
-    color: var(--text-primary);
-    outline: none;
-  }
-
-  .search-container input::placeholder {
-    color: var(--text-secondary);
+  .search {
+    flex: none;
   }
 
   .conversations-list {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 calc(-1 * var(--s2));
+    padding: 0 var(--s2) var(--s4);
     overflow-y: auto;
   }
 
-  .loading-state, .error-state, .empty-state {
+  .waiting {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    height: 200px;
-    padding: 20px;
-    text-align: center;
-    color: var(--text-secondary);
+    gap: var(--s3);
+    padding: 10px 0;
   }
 
-  .loading-spinner {
-    width: 30px;
-    height: 30px;
-    border: 3px solid var(--bg-secondary);
-    border-top-color: var(--accent-color);
-    border-radius: 50%;
-    animation: spinner 0.8s linear infinite;
-    margin-bottom: 16px;
+  .picture {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r2);
   }
 
-  @keyframes spinner {
-    to {transform: rotate(360deg);}
-  }
-
-  .retry-button, .start-conversation-button {
-    margin-top: 16px;
-    padding: 8px 16px;
-    background-color: var(--accent-color);
-    color: white;
-    border: none;
-    border-radius: 9999px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-    transition: background-color 0.2s;
-  }
-
-  .retry-button:hover, .start-conversation-button:hover {
-    background-color: var(--accent-hover);
-  }
-
-  @keyframes pulse {
-    0% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.4;
-    }
-    100% {
-      opacity: 1;
-    }
+  .line {
+    width: 60%;
+    height: 14px;
   }
 </style>

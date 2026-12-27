@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  labels:
+    runtime: go
+    protocol: grpc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: app
+          image: ay-com/auth-service:dev
+          ports:
+            - {name: grpc, containerPort: 50052}
+          env:
+            - name: ACCESS_SECRET_JWT
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: ACCESS_SECRET_JWT}
+            - name: REFRESH_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: REFRESH_SECRET_KEY}
+            - name: RABBITMQ_URI
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: RABBITMQ_URI}
+            - name: GOOGLE_CLIENT_ID
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: GOOGLE_CLIENT_ID}
+            - name: GOOGLE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: GOOGLE_CLIENT_SECRET}
+            - name: GOOGLE_REDIRECT_URL
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: GOOGLE_REDIRECT_URL}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector:
+    app: auth-service
+  ports:
+    - {name: grpc, port: 50052}

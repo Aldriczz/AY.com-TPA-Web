@@ -2,10 +2,6 @@ package handlers
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
-	"log"
-	"time"
 
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
 	pb_message "gitHub.com/Aldriczz/AY.com-backend/common/proto/message"
@@ -18,13 +14,11 @@ import (
 type MessageGrpcHandler struct {
 	pb_message.UnimplementedMessageServiceServer
 	MessageHandler *MessageHandler
-	redisService    *RedisService
 }
 
-func NewMessageGrpcHandler(messageHandler *MessageHandler, redis_service *RedisService) *MessageGrpcHandler {
+func NewMessageGrpcHandler(messageHandler *MessageHandler) *MessageGrpcHandler {
 	return &MessageGrpcHandler{
 		MessageHandler: messageHandler,
-		redisService:  redis_service,
 	}
 }
 
@@ -57,16 +51,14 @@ func (h *MessageGrpcHandler) SendMessage(ctx context.Context, req *pb_message.Se
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "Failed to send message: %v", err)
 	}
-	h.DeleteRedisCache(ctx, "messages:"+req.ConversationId)
 	return message, nil
 }
 
 func (h *MessageGrpcHandler) UnsendMessage(ctx context.Context, req *pb_message.UnsendMessageRequest) (*pb_message.UnsendMessageResponse, error) {
-	response, convId, err := h.MessageHandler.UnsendMessage(ctx, req)
+	response, _, err := h.MessageHandler.UnsendMessage(ctx, req)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "Failed to unsend message: %v", err)
 	}
-	h.DeleteRedisCache(ctx, "messages:"+convId)
 	return response, nil
 }
 
@@ -79,17 +71,10 @@ func (h *MessageGrpcHandler) GetConversations(ctx context.Context, req *pb_messa
 }
 
 func (h *MessageGrpcHandler) GetMessages(ctx context.Context, req *pb_message.GetMessagesRequest) (*pb_message.GetMessagesResponse, error) {
-	cacheKey := "messages:" + req.ConversationId
-	
-	if cachedThreads := h.getMessagesFromCache(cacheKey); cachedThreads != nil {
-		return &pb_message.GetMessagesResponse{Messages: cachedThreads}, nil
-	}
-
 	response, err := h.MessageHandler.GetMessages(ctx, req)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "Failed to get messages: %v", err)
 	}
-	h.setCache(cacheKey, response)
 	return response, nil
 }
 
@@ -149,62 +134,5 @@ func (h *MessageGrpcHandler) DeleteConversation(ctx context.Context, req *pb_mes
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "Failed to delete conversation: %v", err)
 	}
-	h.DeleteRedisCache(ctx, "messages:"+req.ConversationId)
 	return response, nil
-}
-
-func (h *MessageGrpcHandler) getMessagesFromCache(cacheKey string) []*pb_message.Message {
-	var messages []*pb_message.Message
-	err := h.getFromCache(cacheKey, &messages)
-	if err != nil {
-		return nil
-	}
-	return messages
-}
-
-func (h *MessageGrpcHandler) getFromCache(cacheKey string, result interface{}) error {
-	isCache, err := h.redisService.Exists(cacheKey)
-	if err != nil {
-		log.Println("Failed to check cache:", err)
-		return err
-	}
-
-	if isCache {
-		data, err := h.redisService.Get(cacheKey)
-		if err == nil && data != "" {
-			err = json.Unmarshal([]byte(data), result)
-			if err == nil {
-				return nil
-			}
-			log.Printf("Failed to unmarshal cached data: %v\n", err)
-			return err
-		}
-	}
-
-	return fmt.Errorf("cache miss or error")
-}
-
-func (h *MessageGrpcHandler) setCache(cacheKey string, data interface{}) {
-	dataJSON, err := json.Marshal(data)
-	if err != nil {
-		log.Printf("Failed to marshal data for cache: %v", err)
-		return
-	}
-
-	err = h.redisService.Set(cacheKey, string(dataJSON), 10*time.Minute)
-	if err != nil {
-		log.Printf("Failed to set cache: %v", err)
-	}
-}
-
-func (h *MessageGrpcHandler) DeleteRedisCache(ctx context.Context, cacheKey string) {
-	isExists, err := h.redisService.Exists(cacheKey)
-	if err != nil {
-		log.Println("Error checking cache:", err)
-		return
-	}
-
-	if isExists {
-		h.redisService.Del(cacheKey)
-	}
 }

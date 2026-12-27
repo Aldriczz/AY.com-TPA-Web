@@ -696,7 +696,8 @@ func (h *CommunityHandler) ApproveJoinRequest(c *gin.Context) {
 	}
 
 	req := pb_community.ApproveJoinRequestRequest{
-		RequestId: requestId,
+		RequestId:   requestId,
+		RequesterId: h.GetUserIdFromContext(c),
 	}
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
@@ -704,7 +705,7 @@ func (h *CommunityHandler) ApproveJoinRequest(c *gin.Context) {
 
 	resp, err := h.client.ApproveJoinRequest(ctx, &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
+		c.JSON(httpStatus(err), utils.ResponseFormat{
 			Success: false,
 			Message: err.Error(),
 			Data:    nil,
@@ -741,7 +742,8 @@ func (h *CommunityHandler) RejectJoinRequest(c *gin.Context) {
 	}
 
 	req := pb_community.RejectJoinRequestRequest{
-		RequestId: requestId,
+		RequestId:   requestId,
+		RequesterId: h.GetUserIdFromContext(c),
 	}
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
@@ -749,7 +751,7 @@ func (h *CommunityHandler) RejectJoinRequest(c *gin.Context) {
 
 	resp, err := h.client.RejectJoinRequest(ctx, &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
+		c.JSON(httpStatus(err), utils.ResponseFormat{
 			Success: false,
 			Message: err.Error(),
 			Data:    nil,
@@ -794,7 +796,7 @@ func (h *CommunityHandler) ApproveCommunityRequest(c *gin.Context) {
 
 	resp, err := h.client.ApproveCommunityRequest(ctx, &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
+		c.JSON(httpStatus(err), utils.ResponseFormat{
 			Success: false,
 			Message: err.Error(),
 			Data:    nil,
@@ -818,7 +820,7 @@ func (h *CommunityHandler) ApproveCommunityRequest(c *gin.Context) {
 // @Success 200 {object} utils.ResponseFormat{data=pb_community.BasicResponse}
 // @Failure 400 {object} utils.ResponseFormat
 // @Failure 500 {object} utils.ResponseFormat
-// @Router /community/requests/{request_id}/reject [post]
+// @Router /community/communityRequests/{community_id}/reject [post]
 func (h *CommunityHandler) RejectCommunityRequest(c *gin.Context) {
 	communityId := c.Param("community_id")
 	if communityId == "" {
@@ -839,7 +841,7 @@ func (h *CommunityHandler) RejectCommunityRequest(c *gin.Context) {
 
 	resp, err := h.client.RejectCommunityRequest(ctx, &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
+		c.JSON(httpStatus(err), utils.ResponseFormat{
 			Success: false,
 			Message: err.Error(),
 			Data:    nil,

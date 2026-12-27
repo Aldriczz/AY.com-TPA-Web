@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spam-detection-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spam-detection-api
+  template:
+    metadata:
+      labels:
+        app: spam-detection-api
+    spec:
+      containers:
+        - name: app
+          image: ay-com/spam-detection-api:dev
+          ports:
+            - {name: http, containerPort: 8000}
+          env:
+            - {name: HOME, value: /tmp}
+          startupProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /, port: http}
+          livenessProbe:
+            httpGet: {path: /, port: http}
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          # NLTK checks its data for updates at the start, and saves them under HOME.
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spam-detection-api
+spec:
+  selector:
+    app: spam-detection-api
+  ports:
+    - {name: http, port: 8000}

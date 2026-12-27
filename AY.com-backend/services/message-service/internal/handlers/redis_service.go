@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -20,11 +19,6 @@ func NewRedisService(addr, password string, db int) *RedisService {
 		Password: password,
 		DB:       db,
 	})
-
-	err := rdb.FlushAll(context.Background()).Err()
-	if err != nil {
-		log.Fatalf("Failed to flush Redis database: %v", err)
-	}
 
 	return &RedisService{
 		client: rdb,

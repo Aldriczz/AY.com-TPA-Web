@@ -1,0 +1,19 @@
+# The gRPC services have no health endpoint, so the probes only check that the port accepts connections.
+# The startup probe allows two minutes, because a first start creates tables and demo data.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: any
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          startupProbe:
+            tcpSocket: {port: grpc}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket: {port: grpc}
+          livenessProbe:
+            tcpSocket: {port: grpc}

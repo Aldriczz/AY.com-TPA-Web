@@ -7,4 +7,6 @@
 
 </script>
 
-<SideLayout component={CenterExplorePage} {user} />
+<SideLayout {user} currentPath="/explore">
+  <CenterExplorePage {user} />
+</SideLayout>

@@ -36,16 +36,11 @@ export async function fetchAPI<T, U = unknown>(
     body: processedBody,
   };
 
-  console.log("Sending request to:", `${API_BASE_URL}${endpoint}`);
-  console.log("Method:", method);
-  console.log("Headers:", headers);
-  console.log("Body type:", body instanceof FormData ? "FormData" : typeof body);
-
   const response = await fetch(`${API_BASE_URL}${endpoint}`, requestOptions);
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.message || "Request failed");
+    throw new Error(error.message || error.error || "Request failed");
   }
 
   return response.json() as Promise<T>;

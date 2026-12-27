@@ -114,15 +114,13 @@ func (c *EmailConsumer) setupExchangeAndQueue() error {
 func (c *EmailConsumer) processMessages(msgs <-chan amqp.Delivery) {
 	for msg := range msgs {
 		c.logger.Debug("Received email message", 
-			zap.String("body", string(msg.Body)),
 			zap.String("routingKey", msg.RoutingKey))
 
 		var event utils.EmailEvent
 		err := json.Unmarshal(msg.Body, &event)
 		if err != nil {
 			c.logger.Error("Error unmarshaling message", 
-				zap.Error(err),
-				zap.String("body", string(msg.Body)))
+				zap.Error(err))
 			msg.Nack(false, false)
 			continue
 		}
@@ -139,7 +137,6 @@ func (c *EmailConsumer) processMessages(msgs <-chan amqp.Delivery) {
 		msg.Ack(false)
 		c.logger.Info("Processed email event", 
 			zap.String("recipientID", event.RecipientID),
-			zap.String("recipientEmail", event.RecipientEmail),
 			zap.String("eventType", string(event.EventType)))
 	}
 }

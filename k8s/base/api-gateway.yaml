@@ -1,0 +1,48 @@
+# One replica: open chat connections are kept in this process's memory.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  labels:
+    runtime: go
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: app
+          image: ay-com/api-gateway:dev
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: metrics, containerPort: 9091}
+          startupProbe:
+            httpGet: {path: /api/v1/ping, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /api/v1/ping, port: http}
+          livenessProbe:
+            httpGet: {path: /api/v1/ping, port: http}
+          # Go writes large uploads to /tmp.
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+spec:
+  selector:
+    app: api-gateway
+  ports:
+    - {name: http, port: 8080}
+    - {name: metrics, port: 9091}

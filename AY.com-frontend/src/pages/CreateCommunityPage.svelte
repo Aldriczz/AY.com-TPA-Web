@@ -2,7 +2,12 @@
   import { onMount } from "svelte";
   import { navigate } from "svelte-routing";
   import { community } from "../lib/api/community";
-  import type { Category } from "../lib/interface/interfaces";
+  import type { Category, User } from "../lib/interface/interfaces";
+  import Alert from "../components/Alert.svelte";
+  import Icon from "../components/Icon.svelte";
+  import SideLayout from "../components/layouts/SideLayout.svelte";
+
+  export let user: User;
 
   // Form data
   let name = "";
@@ -123,331 +128,102 @@
   }
 </script>
 
-<div class="create-community-container">
-  <div class="page-header">
-    <button type="button" class="back-button" on:click={cancelCreate}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <span>Back</span>
-    </button>
-    <h1>Create Community</h1>
-  </div>
+<SideLayout {user} currentPath="/communities/new">
+  <main>
+    <div class="page-head">
+      <div class="page-title">
+        <button type="button" class="icon-btn" aria-label="Back to communities" on:click={cancelCreate}><Icon name="back" /></button>
+        <h1>Start a community</h1>
+      </div>
+    </div>
 
-  {#if errorMessage}
-    <div class="error-message">{errorMessage}</div>
-  {/if}
+    <p class="intro">An admin reads every request. Your community opens after the approval.</p>
 
-  {#if successMessage}
-    <div class="success-message">{successMessage}</div>
-  {/if}
+    <form on:submit|preventDefault={handleSubmit}>
+      <div class="field">
+        <label for="name">Name <span class="required" aria-hidden="true">*</span></label>
+        <input class="input" type="text" id="name" bind:value={name} required class:error={!nameValid && name.length > 0} />
+        {#if !nameValid && name.length > 0}<p class="field-error">A name needs at least one letter.</p>{/if}
+      </div>
 
-  <form on:submit|preventDefault={handleSubmit}>
-    <div class="form-group">
-      <label for="name">Community Name<span class="required">*</span></label>
-      <input
-        type="text"
-        id="name"
-        bind:value={name}
-        required
-        class:error={!nameValid && name.length > 0}
-      />
-      {#if !nameValid && name.length > 0}
-        <div class="validation-error">Community name is required</div>
+      <div class="field">
+        <label for="description">What is it for? <span class="required" aria-hidden="true">*</span></label>
+        <textarea class="input" id="description" bind:value={description} rows="3" required class:error={!descriptionValid && description.length > 0}></textarea>
+        {#if !descriptionValid && description.length > 0}<p class="field-error">Write at least one word.</p>{/if}
+      </div>
+
+      <div class="field">
+        <label for="category">Category <span class="required" aria-hidden="true">*</span></label>
+        <select class="input" id="category" bind:value={selectedCategory} required>
+          <option value="">Choose a category</option>
+          {#each categories || [] as category (category.category_id)}
+            <option value={category.category_id}>{category.category_name}</option>
+          {/each}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="rules">Rules <span class="required" aria-hidden="true">*</span></label>
+        <textarea class="input" id="rules" bind:value={ruleDescription} rows="3" required class:error={!rulesValid && ruleDescription.length > 0}></textarea>
+        {#if !rulesValid && ruleDescription.length > 0}<p class="field-error">Write at least one rule.</p>{/if}
+      </div>
+
+      <div class="field">
+        <label for="logo">Picture <span class="required" aria-hidden="true">*</span></label>
+        <input class="input" type="file" id="logo" accept="image/*" on:change={handleLogoChange} required />
+        {#if logoPreview}<img class="logo" src={logoPreview} alt="The community, before sending" />{/if}
+      </div>
+
+      <div class="field">
+        <label for="banner">Banner <span class="required" aria-hidden="true">*</span></label>
+        <input class="input" type="file" id="banner" accept="image/*" on:change={handleBannerChange} required />
+        {#if bannerPreview}<img class="banner" src={bannerPreview} alt="The banner, before sending" />{/if}
+      </div>
+
+      {#if errorMessage}
+        {#key errorMessage}<Alert type="error" message={errorMessage} autoDismiss={false} />{/key}
       {/if}
-    </div>
-
-    <div class="form-group">
-      <label for="description">Description<span class="required">*</span></label>
-      <textarea
-        id="description"
-        bind:value={description}
-        rows="4"
-        required
-        class:error={!descriptionValid && description.length > 0}
-      ></textarea>
-      {#if !descriptionValid && description.length > 0}
-        <div class="validation-error">Description is required</div>
+      {#if successMessage}
+        <Alert type="success" message={successMessage} />
       {/if}
-    </div>
 
-    <div class="form-group">
-      <label for="category">Category<span class="required">*</span></label>
-      <select
-        id="category"
-        bind:value={selectedCategory}
-        required
-        class:error={!categoryValid && selectedCategory.length > 0}
-      >
-        <option value="">-- Select a category --</option>
-        {#each categories as category}
-          <option value={category.category_id}>{category.category_name}</option>
-        {/each}
-      </select>
-      {#if !categoryValid && selectedCategory.length > 0}
-        <div class="validation-error">Category is required</div>
-      {/if}
-    </div>
-
-    <div class="form-group">
-      <label for="rules">Community Rules<span class="required">*</span></label>
-      <textarea
-        id="rules"
-        bind:value={ruleDescription}
-        rows="4"
-        required
-        class:error={!rulesValid && ruleDescription.length > 0}
-      ></textarea>
-      {#if !rulesValid && ruleDescription.length > 0}
-        <div class="validation-error">Community rules are required</div>
-      {/if}
-    </div>
-
-    <div class="form-group">
-      <label for="logo">Community Icon<span class="required">*</span></label>
-      <input
-        type="file"
-        id="logo"
-        accept="image/*"
-        on:change={handleLogoChange}
-        required
-        class:error={!logoValid && logoFile !== null}
-      />
-      {#if logoPreview}
-        <div class="image-preview">
-          <img src={logoPreview} alt="Logo preview" class="logo-preview" />
-        </div>
-      {/if}
-    </div>
-
-    <div class="form-group">
-      <label for="banner">Community Banner<span class="required">*</span></label>
-      <input
-        type="file"
-        id="banner"
-        accept="image/*"
-        on:change={handleBannerChange}
-        required
-        class:error={!bannerValid && bannerFile !== null}
-      />
-      {#if bannerPreview}
-        <div class="image-preview">
-          <img src={bannerPreview} alt="Banner preview" class="banner-preview" />
-        </div>
-      {/if}
-    </div>
-
-    <div class="form-actions">
-      <button type="button" class="cancel-button" on:click={cancelCreate}>Cancel</button>
-      <button
-        type="submit"
-        class="submit-button"
-        disabled={!isFormValid || isSubmitting}
-      >
-        {isSubmitting ? "Creating..." : "Create Community"}
-      </button>
-    </div>
-  </form>
-
-  <div class="info-note">
-    <p>Note: All community creation requests require admin approval before they become active.</p>
-  </div>
-</div>
+      <div class="actions">
+        <button type="submit" class="btn primary" disabled={!isFormValid || isSubmitting}>{isSubmitting ? "Sending..." : "Send request"}</button>
+        <button type="button" class="btn" on:click={cancelCreate}>Cancel</button>
+      </div>
+      {#if !isFormValid}<p class="hint">Fill in every field to send the request.</p>{/if}
+    </form>
+  </main>
+</SideLayout>
 
 <style>
-  .create-community-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 24px;
-  }
-
-  .page-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .back-button {
-    display: flex;
-    align-items: center;
-    background: none;
-    border: none;
+  .intro {
+    margin-bottom: var(--s5);
     color: var(--text-secondary);
-    padding: 8px;
-    border-radius: 50%;
-    cursor: pointer;
-    margin-right: 16px;
-    transition: background-color 0.2s;
   }
 
-  .back-button:hover {
-    background-color: var(--bg-hover);
-    color: var(--text-primary);
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    max-width: 560px;
   }
 
-  .back-button span {
-    margin-left: 4px;
-  }
-
-  h1 {
-    font-size: 24px;
-    font-weight: 700;
+  form > :global(.alert) {
     margin: 0;
   }
 
-  .form-group {
-    margin-bottom: 20px;
-  }
-
-  label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-
-  .required {
-    color: var(--error-color);
-    margin-left: 4px;
-  }
-
-  input[type="text"],
-  textarea,
-  select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: var(--bg-secondary);
-    color: var(--text-primary);
-    font-size: 16px;
-    transition: border-color 0.2s;
-  }
-
-  input[type="file"] {
-    padding: 8px;
-    border: 1px dashed var(--border-color);
-    border-radius: 8px;
-    background-color: var(--bg-secondary);
-    color: var(--text-primary);
-    width: 100%;
-    cursor: pointer;
-  }
-
-  input:focus,
-  textarea:focus,
-  select:focus {
-    border-color: var(--accent-color);
-    outline: none;
-  }
-
-  .error {
-    border-color: var(--error-color) !important;
-  }
-
-  .validation-error {
-    color: var(--error-color);
-    font-size: 14px;
-    margin-top: 4px;
-  }
-
-  .error-message {
-    background-color: rgba(255, 0, 0, 0.1);
-    color: var(--error-color);
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-
-  .success-message {
-    background-color: rgba(0, 128, 0, 0.1);
-    color: var(--success-color);
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-  }
-
-  .image-preview {
-    margin-top: 12px;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-  }
-
-  .logo-preview {
-    width: 80px;
-    height: 80px;
+  .logo {
+    width: 96px;
+    aspect-ratio: 1;
+    border-radius: var(--r2);
     object-fit: cover;
-    display: block;
   }
 
-  .banner-preview {
+  .banner {
     width: 100%;
-    max-height: 200px;
+    aspect-ratio: 3 / 1;
+    border-radius: var(--r2);
     object-fit: cover;
-    display: block;
-  }
-
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 16px;
-    margin-top: 32px;
-  }
-
-  button {
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.2s, opacity 0.2s;
-  }
-
-  .cancel-button {
-    background-color: var(--bg-secondary);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-  }
-
-  .submit-button {
-    background-color: var(--accent-color);
-    color: white;
-    border: none;
-  }
-
-  .submit-button:hover {
-    background-color: var(--accent-hover-color);
-  }
-
-  .submit-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  .info-note {
-    margin-top: 32px;
-    padding: 16px;
-    background-color: var(--bg-secondary);
-    border-radius: 8px;
-    font-size: 14px;
-    color: var(--text-secondary);
-    border-left: 4px solid var(--accent-color);
-  }
-
-  @media (max-width: 768px) {
-    .create-community-container {
-      padding: 16px;
-    }
-
-    .form-actions {
-      flex-direction: column;
-    }
-
-    .cancel-button, .submit-button {
-      width: 100%;
-    }
   }
 </style>

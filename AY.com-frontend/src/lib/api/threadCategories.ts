@@ -7,7 +7,6 @@ export const threadCategories = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("CATEGORIES THRWADS: ",response);
 
         return response;
     },

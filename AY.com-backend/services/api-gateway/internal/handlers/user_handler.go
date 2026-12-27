@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"strconv"
 	"time"
@@ -246,7 +245,6 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 		})
 		return
 	}
-	fmt.Println("User request: ", userReq)
 	profilePicture, err := c.FormFile("profilePicture")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -467,6 +465,7 @@ func (h *UserHandler) FollowUser(c *gin.Context) {
 		})
 		return
 	}
+	req.FollowerId = h.GetUserIdFromContext(c)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
 	defer cancel()
@@ -514,6 +513,7 @@ func (h *UserHandler) BlockUser(c *gin.Context) {
 		})
 		return
 	}
+	req.UserID = h.GetUserIdFromContext(c)
 
 	if req.UserID == req.BlockedUserID {
 		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -652,6 +652,7 @@ func (h *UserHandler) ReportUser(c *gin.Context) {
 		})
 		return
 	}
+	req.ReporterID = h.GetUserIdFromContext(c)
 
 	if req.ReporterID == req.ReportedUserID {
 		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -719,6 +720,7 @@ func (h *UserHandler) BanUser(c *gin.Context) {
 		})
 		return
 	}
+	req.RequesterID = h.GetUserIdFromContext(c)
 
 	if req.RequesterID == req.UserID {
 		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -741,7 +743,7 @@ func (h *UserHandler) BanUser(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
 			Success: false,
-			Message: resp.Message,
+			Message: err.Error(),
 			Data:    nil,
 		})
 		return
@@ -775,6 +777,7 @@ func (h *UserHandler) UnbanUser(c *gin.Context) {
 		})
 		return
 	}
+	req.RequesterID = h.GetUserIdFromContext(c)
 
 	if req.RequesterID == req.UserID {
 		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -797,7 +800,7 @@ func (h *UserHandler) UnbanUser(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
 			Success: false,
-			Message: resp.Message,
+			Message: err.Error(),
 			Data:    nil,
 		})
 		return
@@ -831,6 +834,7 @@ func (h *UserHandler) UnblockUser(c *gin.Context) {
 		})
 		return
 	}
+	req.UserID = h.GetUserIdFromContext(c)
 
 	if req.UserID == "" || req.BlockedUserID == "" {
 		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -1235,6 +1239,7 @@ func (h *UserHandler) CreatePremiumrequest(c *gin.Context) {
 		})
 		return
 	}
+	req.UserID = h.GetUserIdFromContext(c)
 
 	facePicture, err := c.FormFile("facePicture")
 	if err != nil {

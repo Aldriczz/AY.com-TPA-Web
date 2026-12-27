@@ -80,7 +80,6 @@ func NewRabbitMQ(uri string) (*RabbitMQ, error) {
 
 	for attempt := 1; attempt <= MaxRetryAttempts; attempt++ {
 		logger.Info("Connecting to RabbitMQ",
-			zap.String("uri", uri),
 			zap.Int("attempt", attempt),
 			zap.Int("maxAttempts", MaxRetryAttempts))
 

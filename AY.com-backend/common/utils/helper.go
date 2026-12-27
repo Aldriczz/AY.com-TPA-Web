@@ -4,8 +4,17 @@ import (
 	"bytes"
 	"io"
 	"mime/multipart"
+	"os"
 	"time"
 )
+
+// EnvOr lets the compose host names be replaced, so the services can also run as local processes.
+func EnvOr(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
+}
 
 
 func PtrString(s string) *string {

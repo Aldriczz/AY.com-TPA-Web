@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"time"
 
@@ -14,7 +15,8 @@ import (
 )
 
 type MessageHandler struct {
-	client pb_message.MessageServiceClient
+	client     pb_message.MessageServiceClient
+	spamClient *SpamDetectionClient
 }
 
 func NewMessageServiceClient(addr string) (pb_message.MessageServiceClient, func()) {
@@ -28,8 +30,8 @@ func NewMessageServiceClient(addr string) (pb_message.MessageServiceClient, func
 	}
 }
 
-func NewMessageHandler(client pb_message.MessageServiceClient) *MessageHandler {
-	return &MessageHandler{client}
+func NewMessageHandler(client pb_message.MessageServiceClient, spamClient *SpamDetectionClient) *MessageHandler {
+	return &MessageHandler{client, spamClient}
 }
 
 func (h *MessageHandler) GetUserIdFromContext(c *gin.Context) string {
@@ -38,6 +40,23 @@ func (h *MessageHandler) GetUserIdFromContext(c *gin.Context) string {
 		return ""
 	}
 	return userId.(string)
+}
+
+// requireParticipant answers 403 unless the caller belongs to the conversation.
+func (h *MessageHandler) requireParticipant(ctx context.Context, c *gin.Context, conversationId string) bool {
+	_, err := h.client.GetConversationById(ctx, &pb_message.GetConversationRequest{
+		ConversationId: conversationId,
+		RequesterId:    h.GetUserIdFromContext(c),
+	})
+	if err != nil {
+		c.JSON(http.StatusForbidden, utils.ResponseFormat{
+			Success: false,
+			Message: "You are not a participant in this conversation",
+			Data:    nil,
+		})
+		return false
+	}
+	return true
 }
 
 // @Summary Create a new conversation
@@ -62,8 +81,6 @@ func (h *MessageHandler) CreateConversation(c *gin.Context) {
 		})
 		return
 	}
-
-	fmt.Println("CreateConversation request: ", req)
 
 	currentUserId := h.GetUserIdFromContext(c)
 	if currentUserId == "" {
@@ -141,6 +158,10 @@ func (h *MessageHandler) AddParticipantToConversation(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
 	defer cancel()
 
+	if !h.requireParticipant(ctx, c, req.ConversationId) {
+		return
+	}
+
 	resp, err := h.client.AddParticipantToConversation(ctx, &req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
@@ -183,6 +204,10 @@ func (h *MessageHandler) RemoveParticipantFromConversation(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
 	defer cancel()
 
+	if !h.requireParticipant(ctx, c, req.ConversationId) {
+		return
+	}
+
 	resp, err := h.client.RemoveParticipantFromConversation(ctx, &req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
@@ -215,6 +240,7 @@ func (h *MessageHandler) RemoveParticipantFromConversation(c *gin.Context) {
 // @Failure 400 {object} utils.ResponseFormat
 // @Failure 401 {object} utils.ResponseFormat
 // @Failure 500 {object} utils.ResponseFormat
+// @Failure 503 {object} utils.ResponseFormat
 // @Router /message/send [post]
 func (h *MessageHandler) SendMessage(c *gin.Context) {
 	senderId := h.GetUserIdFromContext(c)
@@ -246,6 +272,19 @@ func (h *MessageHandler) SendMessage(c *gin.Context) {
 			Data:    nil,
 		})
 		return
+	}
+
+	if content != "" {
+		isSpam, err := h.spamClient.DetectSpam(content)
+		if err != nil {
+			log.Printf("Error detecting spam: %v", err)
+			c.JSON(http.StatusServiceUnavailable, utils.ResponseFormat{Message: notSentUnchecked})
+			return
+		}
+		if isSpam {
+			c.JSON(http.StatusBadRequest, utils.ResponseFormat{Message: notSentSpam})
+			return
+		}
 	}
 
 	var mediaFiles [][]byte

@@ -1,0 +1,36 @@
+# No probe: the service only reads from RabbitMQ and opens no port. It exits if it cannot connect at the start.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-service
+  labels:
+    runtime: go
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-service
+  template:
+    metadata:
+      labels:
+        app: email-service
+    spec:
+      containers:
+        - name: app
+          image: ay-com/email-service:dev
+          env:
+            - name: RABBITMQ_URI
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: RABBITMQ_URI}
+            - name: SMTP_HOST
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: SMTP_HOST}
+            - name: SMTP_PORT
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: SMTP_PORT}
+            - name: EMAIL_SENDER
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: EMAIL_SENDER}
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: APP_PASSWORD}

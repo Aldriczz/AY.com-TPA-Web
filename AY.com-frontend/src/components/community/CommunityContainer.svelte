@@ -5,6 +5,7 @@
   import { community } from "../../lib/api/community";
   import CommunityComponent from "./CommunityComponent.svelte";
   import CommunitySkeleton from "./CommunitySkeleton.svelte";
+  import StateMessage from "../StateMessage.svelte";
 
   export let user: User;
   export let listType: "joined" | "pending" | "available" = "available";
@@ -97,197 +98,52 @@
   }
 </script>
 
-<div class="communities-container">
-  <div class="page-size-selector">
-    <span>Show:</span>
-    <div class="page-size-buttons">
-      <button
-        type="button"
-        class={pageSize === 25 ? "active" : ""}
-        on:click={() => changePageSize(25)}
-      >
-        25
-      </button>
-      <button
-        type="button"
-        class={pageSize === 30 ? "active" : ""}
-        on:click={() => changePageSize(30)}
-      >
-        30
-      </button>
-      <button
-        type="button"
-        class={pageSize === 35 ? "active" : ""}
-        on:click={() => changePageSize(35)}
-      >
-        35
-      </button>
-    </div>
-  </div>
-
-  {#if loading}
-    <div class="communities-list">
-      {#each Array(3) as ind, i (i)}
-      <div id={ind}></div>
-        <CommunitySkeleton />
-      {/each}
-    </div>
-  {:else if error}
-    <div class="error-container">
-      <p>{error}</p>
-      <button type="button" class="retry-button" on:click={fetchCommunities}>Retry</button>
-    </div>
-  {:else if communities.length === 0}
-    <div class="empty-container">
-      <p>
-        {#if listType === "joined"}
-          You haven't joined any communities yet.
-        {:else if listType === "pending"}
-          You don't have any pending join requests.
-        {:else}
-          No communities found.
-        {/if}
-      </p>
-    </div>
+{#if loading}
+  <p class="sr-only" role="status">Loading communities...</p>
+  <ul class="sheet list" aria-hidden="true">
+    {#each [0, 1, 2] as i (i)}
+      <CommunitySkeleton />
+    {/each}
+  </ul>
+{:else if error}
+  <StateMessage error title="Communities could not be loaded" text={error} action="Try again" on:action={fetchCommunities} />
+{:else if communities.length === 0}
+  {#if listType === "joined"}
+    <StateMessage title="You are in no community yet" text="Ask to join one from the list of all communities. A moderator answers the request." />
+  {:else if listType === "pending"}
+    <StateMessage title="No open requests" text="A request to join waits here until a moderator answers it." />
   {:else}
-    <div class="communities-list">
-      {#each communities as communityData, i (i)}
-        <CommunityComponent {communityData} />
-      {/each}
-    </div>
+    <StateMessage title="No community found" text="Try another word or another category." />
+  {/if}
+{:else}
+  <ul class="sheet list">
+    {#each communities as communityData, i (i)}
+      <CommunityComponent {communityData} />
+    {/each}
+  </ul>
 
-    <div class="pagination">
-      <button
-        type="button"
-        disabled={page === 1}
-        on:click={() => changePage(page - 1)}
-        class="pagination-button"
-      >
-        &lt; Prev
-      </button>
-
-      <button
-        type="button"
-        disabled={page === totalPages || totalPages === 0}
-        on:click={() => changePage(page + 1)}
-        class="pagination-button"
-      >
-        Next &gt;
-      </button>
+  {#if totalPages > 1}
+    <div class="pager">
+      <button type="button" class="btn small" disabled={page === 1} on:click={() => changePage(page - 1)}>Previous</button>
+      <span>Page {page} of {totalPages}</span>
+      <button type="button" class="btn small" disabled={page === totalPages} on:click={() => changePage(page + 1)}>Next</button>
     </div>
   {/if}
-</div>
+
+  <div class="page-size">
+    <span>Per page</span>
+    {#each [25, 30, 35] as size (size)}
+      <button type="button" class:active={pageSize === size} aria-pressed={pageSize === size} on:click={() => changePageSize(size)}>{size}</button>
+    {/each}
+  </div>
+{/if}
 
 <style>
-  .communities-container {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .page-size-selector {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border-color);
-    gap: 8px;
-  }
-
-  .page-size-selector span {
-    color: var(--text-secondary);
-    font-size: 14px;
-  }
-
-  .page-size-buttons {
-    display: flex;
-    gap: 4px;
-  }
-
-  .page-size-buttons button {
-    border: 1px solid var(--border-color);
-    background-color: transparent;
-    color: var(--text-primary);
-    padding: 4px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background-color 0.2s;
-  }
-
-  .page-size-buttons button:hover {
-    background-color: var(--bg-secondary);
-  }
-
-  .page-size-buttons button.active {
-    background-color: var(--accent-color);
-    color: white;
-    border-color: var(--accent-color);
-  }
-
-  .communities-list {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .error-container, .empty-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 16px;
-    text-align: center;
-    color: var(--text-secondary);
-  }
-
-  .retry-button {
-    margin-top: 16px;
-    padding: 8px 16px;
-    background-color: var(--accent-color);
-    color: white;
-    border: none;
-    border-radius: 9999px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: background-color 0.2s;
-  }
-
-  .retry-button:hover {
-    background-color: var(--accent-hover);
-  }
-
-  .pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px;
+  .list > :global(li + li) {
     border-top: 1px solid var(--border-color);
-    margin-top: auto;
   }
 
-  .pagination-button {
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-    padding: 8px 16px;
-    border-radius: 9999px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    font-weight: 500;
-  }
-
-  .pagination-button:hover:not(:disabled) {
-    background-color: var(--bg-tertiary);
-  }
-
-  .pagination-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .pagination-info {
-    font-size: 14px;
-    color: var(--text-secondary);
+  .page-size {
+    margin-top: var(--s2);
   }
 </style>

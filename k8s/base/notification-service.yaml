@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  labels:
+    runtime: go
+    protocol: grpc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+        - name: app
+          image: ay-com/notification-service:dev
+          ports:
+            - {name: grpc, containerPort: 50055}
+          env:
+            - name: NOTIFICATION_DATABASE_DSN
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: NOTIFICATION_DATABASE_DSN}
+            - name: RABBITMQ_URI
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: RABBITMQ_URI}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+spec:
+  selector:
+    app: notification-service
+  ports:
+    - {name: grpc, port: 50055}

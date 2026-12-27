@@ -113,15 +113,13 @@ func (c *NotificationConsumer) setupExchangeAndQueue() error {
 func (c *NotificationConsumer) processMessages(msgs <-chan amqp.Delivery) {
 	for msg := range msgs {
 		c.logger.Debug("Received notification message", 
-			zap.String("body", string(msg.Body)),
 			zap.String("routingKey", msg.RoutingKey))
 
 		var event utils.NotificationEvent
 		err := json.Unmarshal(msg.Body, &event)
 		if err != nil {
 			c.logger.Error("Error unmarshaling message", 
-				zap.Error(err),
-				zap.String("body", string(msg.Body)))
+				zap.Error(err))
 			msg.Nack(false, false)
 			continue
 		}

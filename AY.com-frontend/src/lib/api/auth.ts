@@ -51,7 +51,8 @@ export const auth = {
       }
       return response;
     } catch (error) {
-      this.clearAuth();
+      // Not clearAuth(): its page reload would wipe the error before it can be read.
+      localStorage.removeItem("token");
       throw error;
     }
   },
@@ -207,10 +208,10 @@ export const auth = {
     });
   },
 
-  async resetPassword(userId: string, newPassword: string, confirmPassword: string): Promise<ResponseFormat> {
+  async resetPassword(userId: string, answer: string, newPassword: string, confirmPassword: string): Promise<ResponseFormat> {
     return await fetchAPI<ResponseFormat>("/auth/forgot-password/reset-password", {
       method: "POST",
-      body: { user_id: userId, new_password: newPassword, confirm_password: confirmPassword }
+      body: { user_id: userId, answer, new_password: newPassword, confirm_password: confirmPassword }
     });
   },
 

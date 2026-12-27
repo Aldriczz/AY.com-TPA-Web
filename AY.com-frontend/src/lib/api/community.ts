@@ -34,7 +34,6 @@ export const community = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log(response);
 
         return response;
     },
@@ -134,7 +133,6 @@ export const community = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("Top three members response", response);
         return response;
     },
     async getCommunityMembersByRole(communityId: string, role: string, page: number = 1, limit: number = 25, searchQuery?: string) {

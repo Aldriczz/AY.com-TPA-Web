@@ -2,162 +2,67 @@
   export let compact = false;
 </script>
 
-<div class="thread skeleton">
-  <div class="thread-container">
-    <div class="thread-avatar skeleton-box circle"></div>
-    <div class="thread-content">
-      <div class="thread-header">
-        <div class="thread-user-info">
-          <div class="thread-username skeleton-box short"></div>
-          <div class="thread-handle skeleton-box shorter"></div>
-        </div>
-        {#if !compact}
-          <div class="thread-menu skeleton-box dot-circle"></div>
-        {/if}
-      </div>
-      <div class="thread-text skeleton-box"></div>
-      <div class="thread-text skeleton-box"></div>
-      <div class="thread-text skeleton-box half-width"></div>
-
-      {#if !compact}
-        <div class="media-placeholder skeleton-box"></div>
-      {/if}
-
-      <div class="thread-actions">
-        <div class="action-placeholder">
-          <div class="action-icon skeleton-box small-circle"></div>
-          <div class="action-count skeleton-box tiny"></div>
-        </div>
-        <div class="action-placeholder">
-          <div class="action-icon skeleton-box small-circle"></div>
-          <div class="action-count skeleton-box tiny"></div>
-        </div>
-        <div class="action-placeholder">
-          <div class="action-icon skeleton-box small-circle"></div>
-          <div class="action-count skeleton-box tiny"></div>
-        </div>
-        <div class="action-placeholder">
-          <div class="action-icon skeleton-box small-circle"></div>
-          <div class="action-count skeleton-box tiny"></div>
-        </div>
-      </div>
+<div class="thread" aria-hidden="true">
+  <div class="head">
+    <div class="skeleton-box picture"></div>
+    <div class="names">
+      <div class="skeleton-box"></div>
+      <div class="skeleton-box short"></div>
     </div>
   </div>
+  <div class="skeleton-box line"></div>
+  <div class="skeleton-box line last"></div>
+  {#if !compact}
+    <div class="skeleton-box media"></div>
+  {/if}
 </div>
 
 <style>
   .thread {
+    display: grid;
+    gap: var(--s3);
+    padding: var(--s4) 20px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--r2);
+    background: var(--bg-primary);
+  }
+
+  .head {
     display: flex;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border-color, #eff3f4);
-    width: 100%;
+    gap: var(--s3);
   }
 
-  .thread-container {
-    display: flex;
-    width: 100%;
+  .picture {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r2);
   }
 
-  .skeleton {
-    opacity: 0.7;
-  }
-
-  .thread-avatar {
-    margin-right: 12px;
-    flex-shrink: 0;
-  }
-
-  .thread-content {
+  .names {
+    display: grid;
     flex: 1;
-    min-width: 0;
+    align-content: center;
+    gap: var(--s2);
   }
 
-  .thread-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .thread-user-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .skeleton-box {
-    background-color: var(--bg-secondary, #f7f9f9);
-    border-radius: 4px;
-    margin-bottom: 8px;
-    height: 16px;
-    animation: pulse 2s infinite ease-in-out;
-  }
-
-  .circle {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    margin-right: 12px;
-  }
-
-  .dot-circle {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-  }
-
-  .small-circle {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-  }
-
-  .short {
-    width: 120px;
-  }
-
-  .shorter {
-    width: 80px;
-  }
-
-  .tiny {
-    width: 20px;
+  .names .skeleton-box {
+    width: 38%;
     height: 12px;
   }
 
-  .half-width {
-    width: 50%;
+  .names .short {
+    width: 24%;
   }
 
-  .media-placeholder {
-    width: 100%;
-    height: 150px;
-    border-radius: 16px;
-    margin: 12px 0;
+  .line {
+    height: 16px;
   }
 
-  .thread-actions {
-    display: flex;
-    justify-content: space-between;
-    max-width: 425px;
-    margin-top: 12px;
+  .last {
+    width: 64%;
   }
 
-  .action-placeholder {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  @keyframes pulse {
-    0% {
-      opacity: 0.6;
-    }
-    50% {
-      opacity: 0.3;
-    }
-    100% {
-      opacity: 0.6;
-    }
+  .media {
+    height: 180px;
   }
 </style>

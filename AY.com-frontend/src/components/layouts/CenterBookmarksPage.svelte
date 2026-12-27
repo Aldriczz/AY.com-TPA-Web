@@ -4,7 +4,9 @@
   import type { Thread, User } from "../../lib/interface/interfaces";
   import ThreadComponent from "../thread/ThreadComponent.svelte";
   import { sortAndFormatDateThread } from "../../utils/helper";
-    import ThreadSkeleton from "../thread/ThreadSkeleton.svelte";
+  import ThreadSkeleton from "../thread/ThreadSkeleton.svelte";
+  import Icon from "../Icon.svelte";
+  import StateMessage from "../StateMessage.svelte";
 
   export let user: User;
 
@@ -12,11 +14,14 @@
   let filteredThreads: Thread[] = [];
   let searchQuery: string = "";
   let isLoading = true;
+  let failed = false;
 
   async function fetchBookmarkedThreads() {
     isLoading = true;
+    failed = false;
     try {
       const response = await thread.getBookmarkThreads(user.user_id);
+      failed = !response.success;
       if (response.success) {
         bookmarkedThreads = response.data as Thread[];
 
@@ -25,9 +30,9 @@
           filteredThreads = [...bookmarkedThreads];
         }
 
-        console.log("Bookmarked threads fetched successfully:", bookmarkedThreads);
       }
     } catch (error) {
+      failed = true;
       console.error("Failed to fetch bookmarked threads:", error);
     } finally {
       isLoading = false;
@@ -68,130 +73,54 @@
   });
 </script>
 
-<main class="bookmarks-container">
-  <div class="bookmarks-header">
-    <h2>Bookmarks</h2>
-    <div class="search-container">
-      <input
-        type="text"
-        placeholder="Search Bookmarks"
-        class="search-input"
-        bind:value={searchQuery}
-        on:input={handleSearch}
-      />
+<main>
+  <div class="page-head">
+    <div class="page-title">
+      <h1>Bookmarks</h1>
+      {#if bookmarkedThreads?.length}
+        <label class="search">
+          <Icon name="search" size={18} />
+          <span class="sr-only">Search bookmarks</span>
+          <input type="text" class="input" placeholder="Search bookmarks" bind:value={searchQuery} on:input={handleSearch} />
+        </label>
+      {/if}
     </div>
   </div>
 
-  <div class="bookmarks-content">
-    {#if isLoading}
-      <div class="loading-threads">
-        <ThreadSkeleton />
-        <ThreadSkeleton />
-      </div>
-    {:else if filteredThreads && filteredThreads.length > 0}
-      <div class="bookmarked-threads">
-        {#each filteredThreads as bookmarkedThread (bookmarkedThread.thread_id)}
-          <ThreadComponent
-            thread={bookmarkedThread}
-            {user}
-            on:bookmark={handleBookmarkChange}
-          />
-        {/each}
-      </div>
-    {:else if searchQuery && bookmarkedThreads.length > 0}
-      <div class="no-search-results">
-        <p>No bookmarks found matching "{searchQuery}"</p>
-      </div>
-    {:else}
-      <div class="no-bookmarks">
-        <h3>Save Threads for later</h3>
-        <p>Bookmark Threads to easily find them again in the future.</p>
-      </div>
-    {/if}
-  </div>
+  {#if isLoading}
+    <p class="sr-only" role="status">Loading bookmarks...</p>
+    <div class="stack">
+      <ThreadSkeleton />
+      <ThreadSkeleton compact />
+    </div>
+  {:else if failed}
+    <StateMessage error title="Bookmarks could not be loaded" text="They are still saved on your account." action="Try again" on:action={fetchBookmarkedThreads} />
+  {:else if filteredThreads && filteredThreads.length > 0}
+    <div class="stack">
+      {#each filteredThreads as bookmarkedThread (bookmarkedThread.thread_id)}
+        <ThreadComponent thread={bookmarkedThread} {user} on:bookmark={handleBookmarkChange} />
+      {/each}
+    </div>
+  {:else if searchQuery && bookmarkedThreads.length > 0}
+    <StateMessage title="No match" text={`No bookmark contains "${searchQuery}".`} />
+  {:else}
+    <StateMessage title="No bookmarks yet" text="Press Save under a post and it waits for you here." />
+  {/if}
 </main>
 
 <style>
-  .bookmarks-container {
-    width: 100%;
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 0;
-    border-left: 1px solid var(--border-color);
-    border-right: 1px solid var(--border-color);
+  .page-title {
+    padding-bottom: var(--s2);
   }
 
-  .bookmarks-header {
-    display: flex;
-    flex-direction: column;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border-color);
-    position: sticky;
-    top: 0;
-    background-color: var(--bg-primary);
-    z-index: 10;
+  .search {
+    max-width: 320px;
   }
 
-  h2 {
-    font-size: 20px;
-    font-weight: 700;
-    margin: 0 0 12px 0;
-  }
-
-  .search-container {
-    margin-top: 10px;
-  }
-
-  .search-input {
-    width: 100%;
-    padding: 10px 16px;
-    border-radius: 20px;
-    border: 1px solid var(--border-color);
-    background-color: var(--bg-secondary, #f7f9fa);
-    color: var(--text-primary);
-    font-size: 14px;
-  }
-
-  .search-input:focus {
-    outline: none;
-    border-color: var(--accent-color);
-  }
-
-  .loading-threads {
-    padding-top: 20px;
-  }
-
-  .no-bookmarks {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 300px;
-    text-align: center;
-    padding: 0 32px;
-  }
-
-  .no-bookmarks h3 {
-    font-size: 24px;
-    font-weight: 800;
-    margin-bottom: 8px;
-    color: var(--text-primary);
-  }
-
-  .no-bookmarks p {
-    font-size: 15px;
-    color: var(--text-secondary);
-  }
-
-  .no-search-results {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 200px;
-    text-align: center;
-    padding: 0 32px;
-    color: var(--text-secondary);
-    font-size: 15px;
+  @media (max-width: 700px) {
+    .search {
+      flex: 1 0 100%;
+      max-width: none;
+    }
   }
 </style>

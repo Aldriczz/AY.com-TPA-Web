@@ -37,11 +37,20 @@ func main() {
 
 	logger.Debug("Initializing database")
 	db := database.InitDB()
-	// database.Migrate(db)
-	// database.Seed(db)
+	// Migrate drops existing tables, so it only runs on an empty database.
+	if !db.Migrator().HasTable("conversations") {
+		if err := database.Migrate(db); err != nil {
+			logger.Error("Failed to migrate database", zap.Error(err))
+			os.Exit(1)
+		}
+		if err := database.Seed(db); err != nil {
+			logger.Error("Failed to seed database", zap.Error(err))
+			os.Exit(1)
+		}
+	}
 
 	logger.Info("Establishing connection to User Service")
-	userConn, err := grpc.Dial("user-service:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	userConn, err := grpc.Dial(utils.EnvOr("USER_SERVICE_ADDR", "user-service:50051"), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		logger.Error("Failed to connect to User service", zap.Error(err))
 		os.Exit(1)
@@ -49,22 +58,19 @@ func main() {
 	defer userConn.Close()
 
 	logger.Info("Establishing connection to Supabase Service")
-	supabaseConn, err := grpc.Dial("supabase-service:50054", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	supabaseConn, err := grpc.Dial(utils.EnvOr("SUPABASE_SERVICE_ADDR", "supabase-service:50054"), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		logger.Error("Failed to connect to Supabase service", zap.Error(err))
 		os.Exit(1)
 	}
 	defer supabaseConn.Close()
 
-	logger.Debug("Initializing Redis service")
-	redisSvc := handlers.NewRedisService("redis-service:6379", "", 0)
-
 	logger.Debug("Setting up repositories and handlers")
 	grpcServer := grpc.NewServer()
 
 	messageRepo := repository.NewMessageRepository(db)
 	messageHandler := handlers.NewMessageHandler(messageRepo, userConn, supabaseConn)
-	grpcHandler := handlers.NewMessageGrpcHandler(messageHandler, redisSvc)
+	grpcHandler := handlers.NewMessageGrpcHandler(messageHandler)
 
 	pb.RegisterMessageServiceServer(grpcServer, grpcHandler)
 

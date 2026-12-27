@@ -1,0 +1,5 @@
+CREATE DATABASE "user";
+CREATE DATABASE thread;
+CREATE DATABASE message;
+CREATE DATABASE community;
+CREATE DATABASE notification;

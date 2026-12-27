@@ -263,6 +263,7 @@ func (h *ThreadHandler) CreateThread(c *gin.Context) {
         })
         return
     }
+	req.UserId = h.GetUserIdFromContext(c)
     
     if err := c.Request.ParseMultipartForm(32 << 20); err != nil {
         c.JSON(http.StatusBadRequest, utils.ResponseFormat{
@@ -391,7 +392,7 @@ func (h *ThreadHandler) LikeThread(c *gin.Context){
         })
         return
     }
-	fmt.Println("Like Thread ID:", req)
+	req.UserId = h.GetUserIdFromContext(c)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
     defer cancel()
@@ -435,6 +436,7 @@ func (h *ThreadHandler) RetweetThread(c *gin.Context){
         })
         return
     }
+	req.UserId = h.GetUserIdFromContext(c)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
     defer cancel()
@@ -478,6 +480,7 @@ func (h *ThreadHandler) BookmarkThread(c *gin.Context){
         })
         return
     }
+	req.UserId = h.GetUserIdFromContext(c)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
     defer cancel()
@@ -632,6 +635,7 @@ func (h *ThreadHandler) DeleteThread(c *gin.Context) {
         })
         return
     }
+	req.UserId = h.GetUserIdFromContext(c)
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
 	defer cancel()
@@ -649,7 +653,7 @@ func (h *ThreadHandler) DeleteThread(c *gin.Context) {
 	if resp.Success == false {
 		c.JSON(http.StatusNotFound, utils.ResponseFormat{
 			Success: false,
-			Message: err.Error(),
+			Message: "Thread not found",
 			Data:    nil,
 		})
 		return
@@ -800,7 +804,7 @@ func (h *ThreadHandler) PinThread(c *gin.Context) {
 	response, err := h.client.PinThread(ctx, &req)
 	
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, utils.ResponseFormat{
+		c.JSON(httpStatus(err), utils.ResponseFormat{
 			Success: false,
 			Message: err.Error(),
 			Data:    nil,

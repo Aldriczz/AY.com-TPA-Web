@@ -3,12 +3,13 @@ package repository
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
 	pb "gitHub.com/Aldriczz/AY.com-backend/common/proto/user"
 	"gitHub.com/Aldriczz/AY.com-backend/common/utils"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 var (
@@ -28,11 +29,13 @@ func NewAuthRepository(conn *grpc.ClientConn) *AuthRepository {
 }
 
 func (r *AuthRepository) Login(ctx context.Context, email, password string) utils.ResponseFormat {
-	fmt.Printf("Attempting login for email: %s\n", email)
 	userResp, err := r.userClient.GetUserByEmail(ctx, &pb.GetUserRequest{
 		Email: email,
 	})
 	
+	if status.Code(err) == codes.NotFound {
+		return utils.ResponseFormat{Message: ErrUserNotFound.Error()}
+	}
 	if err != nil {
 		return utils.ResponseFormat{
 			Success: false,
@@ -41,13 +44,10 @@ func (r *AuthRepository) Login(ctx context.Context, email, password string) util
 		}
 	}
 	
-	fmt.Printf("Result for email: %s\n", userResp.GetEmail())
-	fmt.Println(userResp.Password)
-	
 	if !utils.CheckPasswordHash(password, userResp.Password) {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Invalid password",
+			Message: ErrInvalidPassword.Error(),
 			Data:    nil,
 		}
 	}
@@ -61,7 +61,6 @@ func (r *AuthRepository) Login(ctx context.Context, email, password string) util
 		BannerURL: userResp.BannerUrl,
 		IsAdmin: userResp.IsAdmin,
 	}
-	fmt.Printf("Success login for email: %s\n", email)
 	return utils.ResponseFormat{
 			Success: true,
 			Message: "Successfully logged in",

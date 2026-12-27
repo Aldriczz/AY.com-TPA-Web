@@ -183,6 +183,7 @@ message JoinRequestResponse {
 
 message ApproveJoinRequestRequest {
   string request_id = 1;
+  string requester_id = 2;
 }
 
 message ApproveCommunityRequestRequest {
@@ -192,6 +193,7 @@ message ApproveCommunityRequestRequest {
 
 message RejectJoinRequestRequest {
   string request_id = 1;
+  string requester_id = 2;
 }
 
 message RejectCommunityRequestRequest {

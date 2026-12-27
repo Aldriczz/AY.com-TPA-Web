@@ -89,19 +89,3 @@
     </Route>
   </Router>
 
-<style>
-  .app {
-    height: 100%;
-    min-height: 100vh;
-  }
-
-  :global(.font-size-small) { --app-font-size: var(--font-size-small); }
-  :global(.font-size-medium) { --app-font-size: var(--font-size-medium); }
-  :global(.font-size-large) { --app-font-size: var(--font-size-large); }
-
-  :global(.font-color-default) { --app-font-color: var(--text-primary); }
-  :global(.font-color-blue) { --app-font-color: var(--blue-color); }
-  :global(.font-color-green) { --app-font-color: var(--green-color); }
-  :global(.font-color-yellow) { --app-font-color: var(--yellow-color); }
-  :global(.font-color-purple) { --app-font-color: var(--purple-color); }
-</style>

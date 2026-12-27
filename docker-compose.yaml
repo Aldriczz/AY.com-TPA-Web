@@ -8,7 +8,7 @@ services:
     image: spam-detection-api
     container_name: spam-detection-service
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./Spam-detection/multinomial_nb_model.pkl:/app/multinomial_nb_model.pkl
     restart: unless-stopped
@@ -23,8 +23,9 @@ services:
 
   redis-service:
     image: redis:latest
+    # Local only: it has no password, and it holds the rate limit counters.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     networks:
       - microservices-network
 
@@ -49,6 +50,7 @@ services:
       depends_on:
         - user-service
         - auth-service
+        - redis-service
       env_file:
         - ./AY.com-backend/.env
       restart: always
@@ -171,6 +173,29 @@ services:
       dockerfile: services/email-service/Dockerfile
     env_file:
       - ./AY.com-backend/.env
+    networks:
+      - microservices-network
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - microservices-network
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
     networks:
       - microservices-network
 

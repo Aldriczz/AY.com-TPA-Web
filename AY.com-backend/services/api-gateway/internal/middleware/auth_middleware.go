@@ -49,6 +49,7 @@ func (m *AuthMiddleware) Authenticate() gin.HandlerFunc {
 		c.Set("userId", resp.UserId)
 		c.Set("email", resp.Email)
 		c.Set("name", resp.Name)
+		c.Set("isAdmin", resp.IsAdmin)
 
 		c.Next()
 	}

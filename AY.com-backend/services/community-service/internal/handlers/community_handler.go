@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"strings"
 
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
 	pb "gitHub.com/Aldriczz/AY.com-backend/common/proto/community"
@@ -10,6 +11,8 @@ import (
 	"gitHub.com/Aldriczz/AY.com-backend/services/community-service/internal/repository"
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -23,6 +26,13 @@ func NewCommunityHandler(repo *repository.CommunityRepository, conn *grpc.Client
 		repo: repo,
 		supabaseClient: pb_supabase.NewSupabaseServiceClient(conn),
 	}
+}
+
+func decisionError(message string) error {
+	if strings.HasSuffix(message, "not found") {
+		return status.Error(codes.NotFound, message)
+	}
+	return status.Error(codes.Internal, message)
 }
 
 func (h *CommunityHandler) CreateCommunity(ctx context.Context, req *pb.CreateCommunityRequest) (*pb.CommunityResponse, error) {
@@ -184,10 +194,14 @@ func (h *CommunityHandler) CreateJoinRequest(ctx context.Context, req *pb.Create
 }
 
 func (h *CommunityHandler) ApproveJoinRequest(ctx context.Context, req *pb.ApproveJoinRequestRequest) (*pb.JoinRequestResponse, error) {
+	if !h.repo.CanModerateJoinRequest(ctx, req.RequestId, req.RequesterId) {
+		return nil, status.Error(codes.PermissionDenied, "Only community moderators can manage join requests")
+	}
+
 	result := h.repo.ApproveJoinRequest(ctx, req)
 
 	if !result.Success {
-		return &pb.JoinRequestResponse{}, nil
+		return nil, decisionError(result.Message)
 	}
 
 	joinRequest, ok := result.Data.(models.JoinRequest)
@@ -201,10 +215,14 @@ func (h *CommunityHandler) ApproveJoinRequest(ctx context.Context, req *pb.Appro
 }
 
 func (h *CommunityHandler) RejectJoinRequest(ctx context.Context, req *pb.RejectJoinRequestRequest) (*pb.JoinRequestResponse, error) {
+	if !h.repo.CanModerateJoinRequest(ctx, req.RequestId, req.RequesterId) {
+		return nil, status.Error(codes.PermissionDenied, "Only community moderators can manage join requests")
+	}
+
 	result := h.repo.RejectJoinRequest(ctx, req)
 
 	if !result.Success {
-		return &pb.JoinRequestResponse{}, nil
+		return nil, decisionError(result.Message)
 	}
 
 	joinRequest, ok := result.Data.(models.JoinRequest)
@@ -221,10 +239,7 @@ func (h *CommunityHandler) ApproveCommunityRequest(ctx context.Context, req *pb.
 	result := h.repo.ApproveCommunityRequest(ctx, req)
 
 	if !result.Success {
-		return &pb.BasicResponse{
-			Success: false,
-			Message: result.Message,
-		}, nil
+		return nil, decisionError(result.Message)
 	}
 
 	return &pb.BasicResponse{
@@ -237,10 +252,7 @@ func (h *CommunityHandler) RejectCommunityRequest(ctx context.Context, req *pb.R
 	result := h.repo.RejectCommunityRequest(ctx, req)
 
 	if !result.Success {
-		return &pb.BasicResponse{
-			Success: false,
-			Message: result.Message,
-		}, nil
+		return nil, decisionError(result.Message)
 	}
 
 	return &pb.BasicResponse{

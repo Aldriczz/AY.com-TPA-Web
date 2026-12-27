@@ -7,16 +7,17 @@ RUN go mod download
 
 COPY services/supabase-service ./services/supabase-service
 COPY common ./common
-COPY .env .env
 
-RUN CGO_ENABLED=0 GOOS=linux go build -o supabase-service ./services/supabase-service/cmd/main.go
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 GOOS=linux go build -o supabase-service ./services/supabase-service/cmd/main.go
 
-FROM alpine:latest
+FROM alpine:3.21
 
 WORKDIR /app
 
 COPY --from=builder /app/supabase-service .
 
 EXPOSE 50052
+
+USER nobody
 
 CMD ["./supabase-service"]

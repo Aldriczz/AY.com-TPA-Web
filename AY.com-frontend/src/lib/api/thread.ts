@@ -15,7 +15,6 @@ export const thread = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("Search threads response", response);
         return response;
     },
 

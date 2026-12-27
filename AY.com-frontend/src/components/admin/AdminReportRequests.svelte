@@ -2,6 +2,8 @@
   import { onMount } from "svelte";
   import type { ReportRequest } from "../../lib/interface/interfaces";
   import Alert from "../Alert.svelte";
+  import Avatar from "../Avatar.svelte";
+  import StateMessage from "../StateMessage.svelte";
   import { userAPI } from "../../lib/api/user";
   import { formatExactTimestamp } from "../../utils/helper";
 
@@ -21,7 +23,6 @@
 
       const response = await userAPI.getReportedUsers();
       if(response.success) {
-        success = response.message;
         reports = response.data;
         isLoading = false;
       } else {
@@ -77,257 +78,64 @@
   }
 </script>
 
-<div class="admin-reports">
-  <h2>User Reports</h2>
+<h2>Reports</h2>
+{#if error && reports?.length}
+  <Alert type="error" message={error} />
+{/if}
+{#if success}
+  <Alert type="success" message={success} />
+{/if}
 
-  {#if error}
-    <Alert type="error" message={error} />
-  {/if}
-
-  {#if success}
-    <Alert type="success" message={success} />
-  {/if}
-
-  {#if isLoading}
-    <div class="loading">
-      <div class="loading-spinner"></div>
-      <p>Loading reports...</p>
-    </div>
-  {:else if !reports}
-    <div class="empty-state">
-      <p>No user reports found</p>
-    </div>
-  {:else}
-    <div class="reports-list">
-      {#each reports as report (report.report_id)}
-        <div class="report-card">
-          <div class="report-header">
-            <div class="report-users">
-              <span class="reported">{report.reported_user_details.name} (@{report.reported_user_details.username})</span>
-            </div>
-          </div>
-
-          <div class="report-details">
-            <div class="reason-box">
-              <h4>Reason for Report:</h4>
-              <p>{report.reason}</p>
-            </div>
-
-            <div class="meta-info">
-              <div class="info-item">
-                <span class="label">Reported on:</span>
-                <span class="value">{formatExactTimestamp(report.created_at)}</span>
-              </div>
-            </div>
-
-          </div>
-
-            <div class="report-actions">
-              <button
-                type="button"
-                class="action-button approve"
-                on:click={() => handleApprove(report)}
-              >
-                Approve (Ban User)
-              </button>
-              <button
-                type="button"
-                class="action-button reject"
-                on:click={() => handleReject(report)}
-              >
-                Reject Report
-              </button>
-            </div>
+{#if isLoading}
+  <p class="end" role="status">Loading reports...</p>
+{:else if error && !reports?.length}
+  <StateMessage error title="Reports could not be loaded" text={error} action="Try again" on:action={loadReports} />
+{:else if !reports?.length}
+  <StateMessage title="No open reports" text="When somebody reports an account, you decide here." />
+{:else}
+  <ul class="sheet rows">
+    {#each reports as report (report.report_id)}
+      <li>
+        <span class="person">
+          <Avatar src={report.reported_user_details.profile_picture_url} name={report.reported_user_details.name} />
+          <span class="person-text">
+            <span class="person-name">{report.reported_user_details.name}</span>
+            <span class="person-sub">@{report.reported_user_details.username}</span>
+          </span>
+        </span>
+        <span class="reason">
+          <strong>{report.reason.replaceAll("_", " ")}</strong>
+          <span class="hint">Reported {formatExactTimestamp(report.created_at)}</span>
+        </span>
+        <div class="actions">
+          <button type="button" class="btn small" on:click={() => handleReject(report)}>Dismiss</button>
+          <button type="button" class="btn small danger" on:click={() => handleApprove(report)}>Ban account</button>
         </div>
-      {/each}
-    </div>
-  {/if}
-
-</div>
+      </li>
+    {/each}
+  </ul>
+{/if}
 
 <style>
-  .admin-reports {
-    width: 100%;
-  }
-
   h2 {
-    margin-bottom: 20px;
-    color: var(--text-primary);
+    margin-bottom: var(--s3);
+    font-size: var(--t-lg);
   }
 
-
-  .loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 0;
+  .rows {
+    padding: var(--s1) 20px;
   }
 
-  .loading-spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    border-left-color: var(--accent-color);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin-bottom: 10px;
+  .reason {
+    display: grid;
+    flex: 1 1 200px;
   }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  strong::first-letter {
+    text-transform: uppercase;
   }
 
-  .empty-state {
-    text-align: center;
-    padding: 40px;
-    color: var(--text-secondary);
-    font-style: italic;
-    background-color: var(--bg-secondary);
-    border-radius: 8px;
-  }
-
-  .reports-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .report-card {
-    background-color: var(--bg-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 20px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .report-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  }
-
-  .report-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .report-users {
-    font-weight: 500;
-  }
-
-  .reported {
-    color: #d32f2f;
-    font-weight: 600;
-  }
-  .report-details {
-    margin: 15px 0;
-  }
-
-  .reason-box {
-    background-color: var(--bg-secondary);
-    border-radius: 4px;
-    padding: 15px;
-    margin-bottom: 15px;
-  }
-
-  .reason-box h4 {
-    margin-top: 0;
-    margin-bottom: 8px;
-    color: var(--text-primary);
-    font-size: 14px;
-  }
-
-  .reason-box p {
-    margin: 0;
-    color: var(--text-primary);
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .meta-info {
-    margin-bottom: 15px;
-  }
-
-  .info-item {
-    font-size: 14px;
-  }
-
-  .label {
-    color: var(--text-secondary);
-    font-weight: 500;
-    margin-right: 5px;
-  }
-
-  .value {
-    color: var(--text-primary);
-  }
-
-  .report-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-  }
-
-  .action-button {
-    padding: 10px 18px;
-    border: none;
-    border-radius: 30px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 140px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .action-button.approve {
-    background-color: var(--accent-color);
-    color: white;
-  }
-
-  .action-button.approve:hover {
-    background-color: #0e8dd6;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  .action-button.reject {
-    background-color: white;
-    color: #d32f2f;
-    border: 1px solid #d32f2f;
-  }
-
-  .action-button.reject:hover {
-    background-color: #ffebee;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  .action-button:active {
-    transform: translateY(0);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  }
-
-  @media (max-width: 600px) {
-    .report-header {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .report-actions {
-      flex-direction: column;
-    }
-
-    .action-button {
-      width: 100%;
-    }
+  strong {
+    display: block;
   }
 </style>

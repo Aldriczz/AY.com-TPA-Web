@@ -38,14 +38,17 @@ func main() {
 
 	logger.Debug("Initializing database")
 	db := database.InitDB()
-	database.Migrate(db)
+	// Migrate drops existing tables, so it only runs on an empty database.
+	if !db.Migrator().HasTable("notifications") {
+		database.Migrate(db)
+	}
 	
 	rabbitmqURI := os.Getenv("RABBITMQ_URI")
 	if rabbitmqURI == "" {
 		rabbitmqURI = "amqp://guest:guest@rabbitmq:5672/"
 	}
 
-	logger.Info("Connecting to RabbitMQ", zap.String("uri", rabbitmqURI))
+	logger.Info("Connecting to RabbitMQ")
 	rabbit, err := utils.NewRabbitMQ(rabbitmqURI)
 	if err != nil {
 		logger.Error("Failed to connect to RabbitMQ", zap.Error(err))
@@ -67,7 +70,7 @@ func main() {
 	}()
 
 	logger.Info("Establishing connection to User Service")
-	userConn, err := grpc.Dial("user-service:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	userConn, err := grpc.Dial(utils.EnvOr("USER_SERVICE_ADDR", "user-service:50051"), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		logger.Error("Failed to connect to user service", zap.Error(err))
 		os.Exit(1)

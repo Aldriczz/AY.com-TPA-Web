@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: community-service
+  labels:
+    runtime: go
+    protocol: grpc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: community-service
+  template:
+    metadata:
+      labels:
+        app: community-service
+    spec:
+      containers:
+        - name: app
+          image: ay-com/community-service:dev
+          ports:
+            - {name: grpc, containerPort: 50057}
+          env:
+            - name: COMMUNITY_DATABASE_DSN
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: COMMUNITY_DATABASE_DSN}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: community-service
+spec:
+  selector:
+    app: community-service
+  ports:
+    - {name: grpc, port: 50057}

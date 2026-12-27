@@ -10,6 +10,8 @@ import (
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
 	pb "gitHub.com/Aldriczz/AY.com-backend/common/proto/user"
 	"gitHub.com/Aldriczz/AY.com-backend/common/utils"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -50,6 +52,12 @@ func (r *AuthRepository) AuthenticateWithGoogle(ctx context.Context, googleInfo 
 		}
 
 		
+	} else if status.Code(err) != codes.NotFound {
+		return utils.ResponseFormat{
+			Success: false,
+			Message: "Failed to get user",
+			Data:    nil,
+		}
 	} else {
 		username := generateUsernameFromEmail(googleInfo.Email)
 
@@ -140,6 +148,13 @@ func (r *AuthRepository) RegisterWithGoogle(ctx context.Context, request models.
 		return utils.ResponseFormat{
 			Success: false,
 			Message: "A user with this email already exists",
+			Data:    nil,
+		}
+	}
+	if status.Code(err) != codes.NotFound {
+		return utils.ResponseFormat{
+			Success: false,
+			Message: "Failed to get user",
 			Data:    nil,
 		}
 	}

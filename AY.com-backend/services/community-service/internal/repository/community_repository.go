@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"math"
 
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
@@ -10,6 +11,14 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
+
+// lookupMessage tells a record that does not exist from a database that did not answer.
+func lookupMessage(err error, notFound string) string {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return notFound
+	}
+	return "Failed to load the request"
+}
 
 type CommunityRepository struct {
 	DB *gorm.DB
@@ -302,7 +311,7 @@ func (r *CommunityRepository) ApproveJoinRequest(ctx context.Context, req *pb.Ap
 	if err := r.DB.WithContext(ctx).Where("request_id = ?", req.RequestId).First(&joinRequest).Error; err != nil {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Join request not found",
+			Message: lookupMessage(err, "Join request not found"),
 			Data:    nil,
 		}
 	}
@@ -343,7 +352,7 @@ func (r *CommunityRepository) RejectJoinRequest(ctx context.Context, req *pb.Rej
 	if err := r.DB.WithContext(ctx).Where("request_id = ?", req.RequestId).First(&joinRequest).Error; err != nil {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Join request not found",
+			Message: lookupMessage(err, "Join request not found"),
 			Data:    nil,
 		}
 	}
@@ -369,7 +378,7 @@ func (r *CommunityRepository) ApproveCommunityRequest(ctx context.Context, req *
 	if err := r.DB.WithContext(ctx).Where("community_id = ?", req.CommunityId).First(&community).Error; err != nil {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Community not found",
+			Message: lookupMessage(err, "Community not found"),
 			Data:    nil,
 		}
 	}
@@ -394,7 +403,7 @@ func (r *CommunityRepository) RejectCommunityRequest(ctx context.Context, req *p
 	if err := r.DB.WithContext(ctx).Where("community_id = ?", req.CommunityId).First(&community).Error; err != nil {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Community not found",
+			Message: lookupMessage(err, "Community not found"),
 			Data:    nil,
 		}
 	}
@@ -817,6 +826,14 @@ func (r *CommunityRepository) IsUserOwner(ctx context.Context, userId, community
 		return false
 	}
 	return count > 0
+}
+
+func (r *CommunityRepository) CanModerateJoinRequest(ctx context.Context, requestId, userId string) bool {
+	var joinRequest models.JoinRequest
+	if err := r.DB.WithContext(ctx).Where("request_id = ?", requestId).First(&joinRequest).Error; err != nil {
+		return false
+	}
+	return r.IsUserModerator(ctx, userId, joinRequest.CommunityID) || r.IsUserOwner(ctx, userId, joinRequest.CommunityID)
 }
 
 func (r *CommunityRepository) PromoteToModerator(ctx context.Context, communityId string, userId string) utils.ResponseFormat {

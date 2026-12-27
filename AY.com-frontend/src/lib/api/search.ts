@@ -35,7 +35,6 @@ export const search = {
       method: "GET",
       requiresAuth: true,
     });
-    console.log("Search threads response", response);
     return response;
   },
 
@@ -44,7 +43,6 @@ export const search = {
       method: "GET",
       requiresAuth: true,
     });
-    console.log("Search users response", response);
     return response;
   },
 

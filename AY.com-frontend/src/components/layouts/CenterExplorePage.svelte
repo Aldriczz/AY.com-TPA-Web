@@ -5,12 +5,14 @@
     import { community } from "../../lib/api/community";
     import type { Thread, User } from "../../lib/interface/interfaces";
     import type { Community } from "../../lib/interface/community";
-    import ThreadComposer from "../thread/ThreadComposer.svelte";
+    import Icon from "../Icon.svelte";
+    import StateMessage from "../StateMessage.svelte";
     import ThreadComponent from "../thread/ThreadComponent.svelte";
     import ThreadSkeleton from "../thread/ThreadSkeleton.svelte";
-    import CommunityContainer from "../community/CommunityContainer.svelte";
+    import CommunityComponent from "../community/CommunityComponent.svelte";
+    import PeopleProfileComponent from "../profile/PeopleProfileComponent.svelte";
     import NormalThreadContainer from "../thread/NormalThreadContainer.svelte";
-    import { navigate } from "svelte-routing";
+
     import type { ResponseFormat } from "../../utils/payload";
 
     export let user: User;
@@ -23,6 +25,7 @@
     let loading = false;
     let initialLoading = true;
     let hasMore = true;
+    let failed = false;
     let contentColumnElement: HTMLElement | null = null;
     let isScrolling = false;
     let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -30,10 +33,19 @@
 
     let threads: Thread[] = [];
     let latestThreads: Thread[] = [];
-    let mediaThreads: Thread[] = [];
     let topProfiles: User[] = [];
     let peopleResults: User[] = [];
     let communitiesResults: Community[] = [];
+
+    const tabs: { id: "top" | "latest" | "people" | "media" | "communities"; label: string }[] = [
+        { id: "top", label: "Top" },
+        { id: "latest", label: "Latest" },
+        { id: "people", label: "People" },
+        { id: "media", label: "Media" },
+        { id: "communities", label: "Communities" },
+    ];
+    $: shownThreads = activeTab === "top" ? threads : latestThreads;
+    $: resultCount = activeTab === "people" ? peopleResults.length : activeTab === "communities" ? communitiesResults.length : shownThreads.length;
 
     async function search(query: string): Promise<void> {
         searchQuery = query;
@@ -90,9 +102,10 @@
 
         try {
             const res = await thread.searchThreads(searchQuery, page, pageSize);
+            failed = !res.success;
 
             if (res.success && res.data) {
-                const newThreads = res.data.threads as Thread[];
+                const newThreads = (res.data.threads || []) as Thread[];
                 if (resetPage) {
                     threads = newThreads;
                 } else {
@@ -107,6 +120,7 @@
                 hasMore = false;
             }
         } catch (error) {
+            failed = true;
             console.error("Failed to fetch top threads:", error);
             hasMore = false;
         } finally {
@@ -126,9 +140,10 @@
 
         try {
             const res = await thread.searchThreads(searchQuery, page, pageSize);
+            failed = !res.success;
 
             if (res.success && res.data) {
-                const newThreads = res.data.threads as Thread[];
+                const newThreads = (res.data.threads || []) as Thread[];
                 if (resetPage) {
                     latestThreads = newThreads;
                 } else {
@@ -143,6 +158,7 @@
                 hasMore = false;
             }
         } catch (error) {
+            failed = true;
             console.error("Failed to fetch latest threads:", error);
             hasMore = false;
         } finally {
@@ -162,9 +178,10 @@
 
         try {
             const res = await userAPI.searchUsers(searchQuery, page, pageSize);
+            failed = !res.success;
 
             if (res.success && res.data) {
-                const newUsers = res.data.users as User[];
+                const newUsers = (res.data.users || []) as User[];
                 if (resetPage) {
                     peopleResults = newUsers;
                 } else {
@@ -177,6 +194,7 @@
                 hasMore = false;
             }
         } catch (error) {
+            failed = true;
             console.error("Failed to fetch people:", error);
             hasMore = false;
         } finally {
@@ -187,7 +205,7 @@
     async function fetchMediaContent(resetPage = true): Promise<void> {
         if (resetPage) {
             page = 1;
-            mediaThreads = [];
+            latestThreads = [];
             hasMore = true;
         }
 
@@ -195,8 +213,9 @@
 
         try {
             const res = await thread.searchThreads(searchQuery, page, pageSize);
+            failed = !res.success;
             if (res.success && res.data) {
-                const newThreads = res.data.threads as Thread[];
+                const newThreads = (res.data.threads || []) as Thread[];
                 if (resetPage) {
                     latestThreads = newThreads;
                 } else {
@@ -211,6 +230,7 @@
                 hasMore = false;
             }
         } catch (error) {
+            failed = true;
             console.error("Failed to fetch media content:", error);
             hasMore = false;
         } finally {
@@ -229,9 +249,10 @@
 
         try {
             const res = await community.getAllCommunities(page, pageSize, "", searchQuery);
+            failed = !res.success;
 
             if (res.success && res.data) {
-                const newCommunities = res.data.communities as Community[];
+                const newCommunities = (res.data.communities || []) as Community[];
                 if (resetPage) {
                     communitiesResults = newCommunities;
                 } else {
@@ -244,6 +265,7 @@
                 hasMore = false;
             }
         } catch (error) {
+            failed = true;
             console.error("Failed to fetch communities:", error);
             hasMore = false;
         } finally {
@@ -258,10 +280,12 @@
 
             switch (activeTab) {
                 case "people":
-                    fetchPeople(true);
+                    peopleResults = [];
+                    fetchPeople(false);
                     break;
                 case "communities":
-                    fetchCommunities(true);
+                    communitiesResults = [];
+                    fetchCommunities(false);
                     break;
                 default:
                     break;
@@ -375,38 +399,16 @@
         userAPI.followUser(user.user_id, userId)
             .then((res) => {
                 if (res.success) {
-                     peopleResults = peopleResults.map(profile => {
-                        if (profile.user_id === userId) {
-                            return { ...profile, is_follow: true };
-                        }
-                        return profile;
-                    });
+                    const toggle = (profile: User) => profile.user_id === userId ? { ...profile, is_follow: !profile.is_follow } : profile;
+                    peopleResults = peopleResults.map(toggle);
+                    topProfiles = topProfiles.map(toggle);
                 }
             })
             .catch(error => {
                 console.error("Failed to follow user:", error);
             });
     }
-    function requestToJoinCommunity(communityId: string) {
-        community.createJoinRequest(communityId)
-            .then((res) => {
-                if (res.success) {
-                    communitiesResults = communitiesResults.map(comm => {
-                        if (comm.community_id === communityId) {
-                            return {
-                                ...comm,
-                                requested_to_join: true,
-                                is_requested: true
-                            };
-                        }
-                        return comm;
-                    });
-                }
-            })
-            .catch(error => {
-                console.error("Failed to request to join community:", error);
-            });
-    }
+
 
     onMount(() => {
         contentColumnElement = document.querySelector(".content-column");
@@ -437,704 +439,165 @@
     });
 </script>
 
-<main class="home-container">
-    <div class="search-container">
-        <input
+<main>
+  <div class="page-head">
+    <div class="page-title">
+      <h1>Explore</h1>
+      <div class="finder">
+        <label class="search">
+          <Icon name="search" size={18} />
+          <span class="sr-only">Search posts, people or communities</span>
+          <input
             type="text"
-            class="search-input"
-            placeholder="Search for topics, people or communities"
+            class="input"
+            placeholder="Posts, people or communities"
             bind:value={searchQuery}
             on:keyup={(e) => {if (e.key === "Enter") search(searchQuery);}}
-        />
-        <button class="search-button" on:click={() => search(searchQuery)} type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="search-icon">
-                <g><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z" fill="currentColor"></path></g>
-            </svg>
-        </button>
+          />
+        </label>
+        <button type="button" class="btn primary" on:click={() => search(searchQuery)}>Search</button>
+      </div>
     </div>
-
-    <div class="tab-header">
-        <div
-            class="tab {activeTab === "top" ? "active" : ""}"
-            on:click={() => switchTab("top")}
-        >
-            Top
-        </div>
-        <div
-            class="tab {activeTab === "latest" ? "active" : ""}"
-            on:click={() => switchTab("latest")}
-        >
-            Latest
-        </div>
-        <div
-            class="tab {activeTab === "people" ? "active" : ""}"
-            on:click={() => switchTab("people")}
-        >
-            People
-        </div>
-        <div
-            class="tab {activeTab === "media" ? "active" : ""}"
-            on:click={() => switchTab("media")}
-        >
-            Media
-        </div>
-        <div
-            class="tab {activeTab === "communities" ? "active" : ""}"
-            on:click={() => switchTab("communities")}
-        >
-            Communities
-        </div>
+    <div class="tabs">
+      {#each tabs as tab (tab.id)}
+        <button type="button" class="tab" class:active={activeTab === tab.id} aria-pressed={activeTab === tab.id} on:click={() => switchTab(tab.id)}>{tab.label}</button>
+      {/each}
     </div>
+  </div>
 
-    {#if initialLoading}
-        <div class="loading-container">
-            <ThreadSkeleton />
-            <ThreadSkeleton />
-            <ThreadSkeleton />
-        </div>
-    {:else}
-        {#if activeTab === "top"}
-            <div class="top-tab-container">
-                {#if topProfiles}
-                    <div class="profiles-section">
-                        <div class="section-header">
-                            <h3>People</h3>
-                            <button type="button" class="view-all-button" on:click={viewAllProfiles}>View All</button>
-                        </div>
-                        <div class="profiles-container">
-                            {#each topProfiles as profile, i (i)}
-                                <div class="profile-card" on:click={() => navigate(`/profile/${profile.username}`)}>
-                                    <img class="profile-picture" src={profile.profile_picture_url || "/default-avatar.png"} alt={profile.username} />
-                                    <div class="profile-info">
-                                        <div class="profile-name">{profile.name}</div>
-                                        <div class="profile-username">@{profile.username}</div>
-                                        <div class="profile-followers">{profile.follower_count || 0} followers</div>
-                                    </div>
-                                    <button type="button" class="follow-button" on:click|stopPropagation={() => followUser(profile.user_id)}>
-                                        {profile.is_follow ? "Following" : "Follow"}
-                                    </button>
-                                </div>
-                            {/each}
-                        </div>
-                    </div>
-                {/if}
-
-                {#if threads}
-                    <div class="threads-container">
-                        {#each threads as thread, i (i)}
-                            <ThreadComponent {thread} {user} compact={true} />
-                        {/each}
-                    </div>
-
-                    {#if loading && hasMore}
-                        <div class="loading-container">
-                            <ThreadSkeleton compact={true} />
-                            <ThreadSkeleton compact={true} />
-                        </div>
-                    {/if}
-
-                    {#if !hasMore && threads.length > 0}
-                        <div class="end-message">
-                            <p>You're all caught up!</p>
-                        </div>
-                    {/if}
-                {:else if !loading}
-                    <div class="no-results">
-                        <p>No threads found for your search.</p>
-                    </div>
-                {/if}
-            </div>
-        {/if}
-
-        {#if activeTab === "latest"}
-            <div class="threads-container">
-                {#if latestThreads && latestThreads.length > 0}
-                    {#each latestThreads as thread, i (i)}
-                        <ThreadComponent {thread} {user} compact={true} />
-                    {/each}
-
-                    {#if loading && hasMore}
-                        <div class="loading-container">
-                            <ThreadSkeleton compact={true} />
-                            <ThreadSkeleton compact={true} />
-                        </div>
-                    {/if}
-
-                    {#if !hasMore && latestThreads.length > 0}
-                        <div class="end-message">
-                            <p>You're all caught up!</p>
-                        </div>
-                    {/if}
-                {:else if !loading}
-                    <div class="no-results">
-                        <p>No recent threads found for your search.</p>
-                    </div>
-                {/if}
-            </div>
-        {/if}
-
-        {#if activeTab === "people"}
-            <div class="people-settings">
-                <div class="page-size-selector">
-                    <span>Show:</span>
-                    {#each pageSizeOptions as size, i (i)}
-                        <button
-                            class="page-size-option {pageSize === size ? "active" : ""}"
-                            on:click={() => handlePageSizeChange(size)}
-                        >
-                            {size}
-                        </button>
-                    {/each}
-                </div>
-            </div>
-
-            <div class="people-container">
-                {#if peopleResults && peopleResults.length > 0}
-                    {#each peopleResults as profile, i (i)}
-                        <div class="people-card" on:click={() => navigate(`/profile/${profile.username}`)}>
-                            <img class="profile-picture" src={profile.profile_picture_url || "/default-avatar.png"} alt={profile.username} />
-                            <div class="profile-info">
-                                <div class="profile-name">{profile.name}</div>
-                                <div class="profile-username">@{profile.username}</div>
-                                <div class="profile-bio">{profile.bio || ""}</div>
-                            </div>                            <button type="button" class="follow-button" on:click|stopPropagation={() => followUser(profile.user_id)}>
-                                {profile.is_followed ? "Following" : "Follow"}
-                            </button>
-                        </div>
-                    {/each}                    <div class="pagination">
-                        <button
-                            type="button"
-                            class="pagination-button"
-                            on:click={() => changePage(page - 1)}
-                            disabled={page === 1}
-                        >
-                            Previous
-                        </button>
-                        <span>Page {page} of {totalPages}</span>
-                        <button
-                            type="button"
-                            class="pagination-button"
-                            on:click={() => changePage(page + 1)}
-                            disabled={page === totalPages}
-                        >
-                            Next
-                        </button>
-                    </div>
-
-                    {#if loading && hasMore}
-                        <div class="loading-container">
-                            <ThreadSkeleton compact={true} />
-                            <ThreadSkeleton compact={true} />
-                        </div>
-                    {/if}
-
-                    {#if !hasMore && peopleResults.length > 0}
-                        <div class="end-message">
-                            <p>No more profiles to show.</p>
-                        </div>
-                    {/if}
-                {:else if !loading}
-                    <div class="no-results">
-                        <p>No people found matching your search.</p>
-                    </div>
-                {/if}
-            </div>
-        {/if}
-
-        {#if activeTab === "media"}
-                {#if latestThreads}
-                     <NormalThreadContainer threads={latestThreads} {user} mediaOnly={true} />
-                    {#if loading && hasMore}
-                        <div class="loading-container full-width">
-                            <ThreadSkeleton compact={true} />
-                        </div>
-                    {/if}
-
-                    {#if !hasMore && mediaThreads.length > 0}
-                        <div class="end-message full-width">
-                            <p>No more media to show.</p>
-                        </div>
-                    {/if}
-                {:else if !loading}
-                    <div class="no-results full-width">
-                        <p>No media found matching your search.</p>
-                    </div>
-                {/if}
-        {/if}
-
-        {#if activeTab === "communities"}
-            <div class="communities-settings">
-                <div class="page-size-selector">
-                    <span>Show:</span>
-                    {#each pageSizeOptions as size, i (i)}
-                        <button
-                            type="button"
-                            class="page-size-option {pageSize === size ? "active" : ""}"
-                            on:click={() => handlePageSizeChange(size)}
-                        >
-                            {size}
-                        </button>
-                    {/each}
-                </div>
-            </div>
-
-            <div class="communities-container">
-                {#if communitiesResults && communitiesResults.length > 0}
-                {#each communitiesResults as community, i (i)}
-                        <div class="community-card" on:click={() => navigate(`/community/${community.community_id}`)} role="button" tabindex="0" on:keydown={()=>{}}>
-                            <img class="community-logo" src={community.logo_url} alt={community.name} />
-                            <div class="community-info">
-                                <div class="community-name">{community.name}</div>
-                                <div class="community-description">{community.description || ""}</div>
-                            </div>
-                            <button
-                                type="button"
-                                class="join-button"
-                                on:click|stopPropagation={() => requestToJoinCommunity(community.community_id)}
-                                disabled={community.requested_to_join || community.is_member || community.is_requested || community.is_joined}
-                            >
-                                {community.is_member || community.is_joined ? "Member" : (community.requested_to_join || community.is_requested ? "Requested" : "Request to Join")}
-                            </button>
-                        </div>
-                    {/each}
-
-                    <div class="pagination">
-                        <button
-                            type="button"
-                            class="pagination-button"
-                            on:click={() => changePage(page - 1)}
-                            disabled={page === 1}
-                        >
-                            Previous
-                        </button>
-                        <span>Page {page} of {totalPages}</span>
-                        <button
-                            type="button"
-                            class="pagination-button"
-                            on:click={() => changePage(page + 1)}
-                            disabled={page === totalPages}
-                        >
-                            Next
-                        </button>
-                    </div>
-
-                    {#if loading && hasMore}
-                        <div class="loading-container">
-                            <ThreadSkeleton compact={true} />
-                            <ThreadSkeleton compact={true} />
-                        </div>
-                    {/if}
-
-                    {#if !hasMore && communitiesResults.length > 0}
-                        <div class="end-message">
-                            <p>No more communities to show.</p>
-                        </div>
-                    {/if}
-                {:else if !loading}
-                    <div class="no-results">
-                        <p>No communities found matching your search.</p>
-                    </div>
-                {/if}
-            </div>
-        {/if}
+  {#if initialLoading}
+    <p class="sr-only" role="status">Loading results...</p>
+    <div class="stack">
+      <ThreadSkeleton />
+      <ThreadSkeleton compact />
+      <ThreadSkeleton compact />
+    </div>
+  {:else if failed && resultCount === 0}
+    <StateMessage error title="Results could not be loaded" text="The server did not answer as expected." action="Try again" on:action={() => search(searchQuery)} />
+  {:else if activeTab === "people"}
+    {#if peopleResults.length > 0}
+      <ul class="sheet rows people">
+        {#each peopleResults as profile (profile.user_id)}
+          <PeopleProfileComponent {user} profileUser={profile} onFollowClick={followUser} />
+        {/each}
+      </ul>
+      <p class="end" role="status">{loading ? "Loading more people..." : hasMore ? "Scroll for more people." : "That is everybody."}</p>
+      <div class="page-size">
+        <span>Load at once</span>
+        {#each pageSizeOptions as size (size)}
+          <button type="button" class:active={pageSize === size} aria-pressed={pageSize === size} on:click={() => handlePageSizeChange(size)}>{size}</button>
+        {/each}
+      </div>
+    {:else if !loading}
+      <StateMessage title="Nobody found" text="Check the spelling or try the start of a name." />
     {/if}
+  {:else if activeTab === "communities"}
+    {#if communitiesResults.length > 0}
+      <ul class="sheet communities">
+        {#each communitiesResults as communityData (communityData.community_id)}
+          <CommunityComponent {communityData} />
+        {/each}
+      </ul>
+      {#if totalPages > 1}
+        <div class="pager">
+          <button type="button" class="btn small" on:click={() => changePage(page - 1)} disabled={page === 1}>Previous</button>
+          <span>Page {page} of {totalPages}</span>
+          <button type="button" class="btn small" on:click={() => changePage(page + 1)} disabled={page === totalPages}>Next</button>
+        </div>
+      {/if}
+      <div class="page-size">
+        <span>Per page</span>
+        {#each pageSizeOptions as size (size)}
+          <button type="button" class:active={pageSize === size} aria-pressed={pageSize === size} on:click={() => handlePageSizeChange(size)}>{size}</button>
+        {/each}
+      </div>
+    {:else if !loading}
+      <StateMessage title="No community found" text="Try another word." />
+    {/if}
+  {:else if activeTab === "media"}
+    <NormalThreadContainer threads={latestThreads} {user} mediaOnly={true} {loading} />
+  {:else}
+    {#if activeTab === "top" && topProfiles.length > 0}
+      <section aria-labelledby="most-followed">
+        <div class="section-head">
+          <h2 id="most-followed">Most followed</h2>
+          <button type="button" class="link-btn" on:click={viewAllProfiles}>See all people</button>
+        </div>
+        <ul class="sheet rows people">
+          {#each topProfiles as profile (profile.user_id)}
+            <PeopleProfileComponent {user} profileUser={profile} showBio={false} onFollowClick={followUser} />
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if activeTab === "top"}<h2 class="posts-title">Posts</h2>{/if}
+    {#if shownThreads.length > 0}
+      <div class="stack">
+        {#each shownThreads as thread, i (i)}
+          <ThreadComponent {thread} {user} compact={true} />
+        {/each}
+        {#if loading && hasMore}
+          <ThreadSkeleton compact={true} />
+        {/if}
+        {#if !hasMore}
+          <p class="end">That is everything for now.</p>
+        {/if}
+      </div>
+    {:else if !loading}
+      <StateMessage title="No posts found" text="Try another word, or look under People and Communities." />
+    {/if}
+  {/if}
 </main>
 
 <style>
-    .home-container {
-        width: 100%;
+  .finder {
+    display: flex;
+    flex: 0 1 420px;
+    gap: var(--s2);
+  }
+
+  .finder .btn {
+    min-height: 44px;
+  }
+
+  .people {
+    padding: var(--s1) 20px;
+  }
+
+  .communities > :global(li + li) {
+    border-top: 1px solid var(--border-color);
+  }
+
+  section {
+    margin-bottom: var(--s5);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h2 {
+    font-size: var(--t-lg);
+  }
+
+  .posts-title {
+    margin-bottom: var(--s3);
+  }
+
+  .page-size {
+    margin-top: var(--s2);
+  }
+
+  @media (max-width: 700px) {
+    .finder {
+      flex: 1 0 100%;
     }
 
-    .search-container {
-        display: flex;
-        margin-bottom: 16px;
-        padding: 10px;
-        border-bottom: 1px solid var(--border-color);
+    .people {
+      padding-inline: var(--s4);
     }
-
-    .search-input {
-        flex: 1;
-        padding: 12px 16px;
-        border-radius: 20px 0 0 20px;
-        border: 1px solid var(--border-color);
-        background-color: var(--bg-secondary);
-        color: var(--text-primary);
-        font-size: 16px;
-    }
-
-    .search-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 50px;
-        border-radius: 0 20px 20px 0;
-        border: 1px solid var(--border-color);
-        border-left: none;
-        background-color: var(--primary-color);
-        cursor: pointer;
-        color: white;
-        transition: background-color 0.2s;
-    }
-
-    .search-button:hover {
-        background-color: var(--primary-hover-color, #0077ff);
-    }
-
-    .search-icon {
-        width: 18px;
-        height: 18px;
-    }
-
-    .tab-header {
-        display: flex;
-        border-bottom: 1px solid var(--border-color);
-        position: sticky;
-        top: 0;
-        background-color: var(--bg-primary);
-        z-index: 10;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-
-    .tab-header::-webkit-scrollbar {
-        display: none;
-    }
-
-    .tab {
-        flex: 1;
-        text-align: center;
-        padding: 16px 0;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        position: relative;
-        white-space: nowrap;
-        min-width: 80px;
-    }
-
-    .tab:hover {
-        background-color: var(--hover-color);
-    }
-
-    .tab.active::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 70px;
-        height: 4px;
-        background-color: var(--primary-color);
-        border-radius: 2px;
-    }
-
-    .loading-container {
-        padding: 8px 0;
-        animation: fadeIn 0.3s ease-in-out;
-    }
-
-    .full-width {
-        width: 100%;
-        grid-column: 1 / -1;
-    }
-
-    .threads-container {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .end-message {
-        text-align: center;
-        padding: 20px;
-        color: var(--text-secondary);
-        font-size: 0.9em;
-        border-top: 1px solid var(--border-color);
-        margin-top: 10px;
-    }
-
-    .no-results, .no-threads {
-        text-align: center;
-        padding: 40px 20px;
-        color: var(--text-secondary);
-    }
-
-    /* Top Tab Styles */
-    .top-tab-container {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .section-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 16px;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .section-header h3 {
-        margin: 0;
-        font-size: 18px;
-    }
-
-    .view-all-button {
-        background: none;
-        border: none;
-        color: var(--primary-color);
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .profiles-section {
-        margin-bottom: 20px;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .profiles-container {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .profile-card, .people-card {
-        display: flex;
-        align-items: center;
-        padding: 16px;
-        border-bottom: 1px solid var(--border-color);
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .profile-card:hover, .people-card:hover {
-        background-color: var(--hover-color);
-    }
-
-    .profile-picture {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        object-fit: cover;
-        margin-right: 12px;
-    }
-
-    .profile-info {
-        flex: 1;
-    }
-
-    .profile-name {
-        font-weight: bold;
-        margin-bottom: 4px;
-    }
-
-    .profile-username {
-        color: var(--text-secondary);
-        font-size: 14px;
-        margin-bottom: 4px;
-    }
-
-    .profile-followers {
-        color: var(--text-secondary);
-        font-size: 14px;
-    }
-
-    .profile-bio {
-        color: var(--text-secondary);
-        font-size: 14px;
-        margin-top: 8px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .follow-button, .join-button {
-        background-color: var(--primary-color);
-        color: white;
-        border: none;
-        border-radius: 20px;
-        padding: 8px 16px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .follow-button:hover, .join-button:hover {
-        background-color: var(--primary-hover-color, #0077ff);
-    }
-
-    /* Media Tab Styles */
-    .media-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-        padding: 4px;
-    }
-
-    .media-item {
-        aspect-ratio: 1 / 1;
-        overflow: hidden;
-        position: relative;
-        cursor: pointer;
-    }
-
-    .media-item img, .media-item video {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .play-indicator {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background-color: rgba(0, 0, 0, 0.5);
-        color: white;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .play-indicator svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .gif-indicator {
-        position: absolute;
-        top: 8px;
-        left: 8px;
-        background-color: rgba(0, 0, 0, 0.7);
-        color: white;
-        border-radius: 4px;
-        font-size: 12px;
-        padding: 2px 6px;
-        font-weight: bold;
-    }
-
-    /* Community Tab Styles */
-    .communities-container {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .community-card {
-        display: flex;
-        align-items: center;
-        padding: 16px;
-        border-bottom: 1px solid var(--border-color);
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .community-card:hover {
-        background-color: var(--hover-color);
-    }
-
-    .community-logo {
-        width: 50px;
-        height: 50px;
-        border-radius: 10px;
-        object-fit: cover;
-        margin-right: 12px;
-    }
-
-    .community-info {
-        flex: 1;
-    }
-
-    .community-name {
-        font-weight: bold;
-        margin-bottom: 4px;
-    }
-
-    .community-description {
-        color: var(--text-secondary);
-        font-size: 14px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    /* Page Size Selector */
-    .people-settings, .communities-settings {
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    .page-size-selector {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .page-size-selector span {
-        color: var(--text-secondary);
-        font-size: 14px;
-    }
-
-    .page-size-option {
-        background: none;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        padding: 4px 8px;
-        cursor: pointer;
-        color: var(--text-primary);
-    }
-
-    .page-size-option.active {
-        background-color: var(--primary-color);
-        color: white;
-        border-color: var(--primary-color);
-    }
-
-    .pagination {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 16px;
-        margin: 16px 0;
-    }
-
-    .pagination-button {
-        background-color: var(--primary-color);
-        color: white;
-        border: none;
-        border-radius: 4px;
-        padding: 8px 16px;
-        cursor: pointer;
-        transition: background-color 0.2s;
-    }
-
-    .pagination-button:disabled {
-        background-color: var(--disabled-color);
-        cursor: not-allowed;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-
-    @media (max-width: 768px) {
-        .media-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 480px) {
-        .tab {
-            padding: 12px 8px;
-            font-size: 14px;
-        }
-
-        .media-grid {
-            grid-template-columns: repeat(1, 1fr);
-        }
-    }
+  }
 </style>

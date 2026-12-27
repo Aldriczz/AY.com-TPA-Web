@@ -12,12 +12,15 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 )
 
 type AuthHandler struct {
 	client pb_auth.AuthServiceClient
 	logger           utils.Logger
+	limiter          *RateLimiter
 }
 
 func NewAuthServiceClient(addr string) (pb_auth.AuthServiceClient, func()) {
@@ -31,8 +34,8 @@ func NewAuthServiceClient(addr string) (pb_auth.AuthServiceClient, func()) {
 	}
 }
 
-func NewAuthHandler(client pb_auth.AuthServiceClient, logger  utils.Logger) *AuthHandler {
-	return &AuthHandler{client, logger}
+func NewAuthHandler(client pb_auth.AuthServiceClient, logger utils.Logger, limiter *RateLimiter) *AuthHandler {
+	return &AuthHandler{client, logger, limiter}
 }
 
 // @Summary User login
@@ -43,13 +46,18 @@ func NewAuthHandler(client pb_auth.AuthServiceClient, logger  utils.Logger) *Aut
 // @Param request body models.LoginRequest true "Login credentials"
 // @Success 200 {object} utils.ResponseFormat{data=models.TokenResponse}
 // @Failure 400 {object} map[string]interface{}
-// @Failure 401 {object} map[string]interface{}
+// @Failure 401 {object} utils.ResponseFormat
+// @Failure 429 {object} utils.ResponseFormat
+// @Failure 503 {object} utils.ResponseFormat
 // @Router /auth/login [post]
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req models.LoginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		h.logger.Error("Failed to bind JSON", zap.Error(err))
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if !h.limiter.allow(c, loginLimit, req.Email) {
 		return
 	}
 
@@ -60,12 +68,18 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		Email:    req.Email,
 		Password: req.Password,
 	})
+	if status.Code(err) == codes.Unauthenticated {
+		c.JSON(http.StatusUnauthorized, utils.ResponseFormat{Message: "Wrong email or password."})
+		return
+	}
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		h.logger.Error("Failed to log in", zap.Error(err))
+		c.JSON(http.StatusServiceUnavailable, utils.ResponseFormat{Message: "Signing in is temporarily unavailable. Please try again later."})
 		return
 	}
 
-	h.logger.Info("User logged in successfully", zap.String("email", req.Email))
+	h.limiter.succeeded(loginLimit, req.Email)
+	h.logger.Info("User logged in successfully")
 	c.JSON(http.StatusOK, utils.ResponseFormat{
 		Success: true,
 		Message: "Successfully logged in",
@@ -164,7 +178,9 @@ func (h *AuthHandler) SendVerificationCode(c *gin.Context) {
 // @Param data body map[string]string true "Verification data"
 // @Success 200 {object} utils.ResponseFormat
 // @Failure 400 {object} utils.ResponseFormat
+// @Failure 429 {object} utils.ResponseFormat
 // @Failure 500 {object} utils.ResponseFormat
+// @Failure 503 {object} utils.ResponseFormat
 // @Router /auth/validate-verification-code [post]
 func (h *AuthHandler) ValidateVerificationCode(c *gin.Context) {
 	var request struct {
@@ -177,6 +193,10 @@ func (h *AuthHandler) ValidateVerificationCode(c *gin.Context) {
 			Success: false,
 			Message: "Invalid request: " + err.Error(),
 		})
+		return
+	}
+
+	if !h.limiter.allow(c, codeLimit, request.Email) {
 		return
 	}
 
@@ -197,6 +217,9 @@ func (h *AuthHandler) ValidateVerificationCode(c *gin.Context) {
 		return
 	}
 
+	if response.Success {
+		h.limiter.succeeded(codeLimit, request.Email)
+	}
 	c.JSON(http.StatusOK, utils.ResponseFormat{
 		Success: response.Success,
 		Message: response.Message,

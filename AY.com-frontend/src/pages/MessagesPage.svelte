@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { User } from "../lib/interface/interfaces";
+    import PageLoading from "../components/PageLoading.svelte";
     import SideLayout from "../components/layouts/SideLayout.svelte";
     import MessagesPageLayout from "../components/layouts/MessagesPageLayout.svelte";
 
@@ -10,9 +11,11 @@
 </script>
 
 {#if isLoading}
-    <p>Loading...</p>
+    <PageLoading />
 {:else if user}
-    <SideLayout component={MessagesPageLayout} {user} rightSideActive={false} currentPath="/messages" />
+    <SideLayout {user} rightSideActive={false} currentPath="/messages">
+      <MessagesPageLayout {user} />
+    </SideLayout>
 {:else}
     <p>User not found.</p>
 {/if}

@@ -33,7 +33,7 @@ func main() {
 		rabbitmqURI = "amqp://guest:guest@rabbitmq:5672/"
 	}
 
-	logger.Info("Connecting to RabbitMQ", zap.String("uri", rabbitmqURI))
+	logger.Info("Connecting to RabbitMQ")
 	rabbit, err := utils.NewRabbitMQ(rabbitmqURI)
 	if err != nil {
 		logger.Error("Failed to connect to RabbitMQ", zap.Error(err))

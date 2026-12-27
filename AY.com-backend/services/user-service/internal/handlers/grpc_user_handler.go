@@ -9,6 +9,7 @@ import (
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
 	pb "gitHub.com/Aldriczz/AY.com-backend/common/proto/user"
 	"gitHub.com/Aldriczz/AY.com-backend/common/utils"
+	"gitHub.com/Aldriczz/AY.com-backend/services/user-service/internal/repository"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
@@ -31,12 +32,18 @@ func NewGrpcUserHandler(userHandler *UserHandler, redis_service *utils.RedisServ
 	}
 }
 
+func lookupError(message string) error {
+	if message == repository.ErrUserNotFound.Error() {
+		return status.Error(codes.NotFound, message)
+	}
+	return status.Error(codes.Unavailable, message)
+}
+
 func (h *UserGrpcHandler) GetUserByEmail(ctx context.Context, req *pb.GetUserRequest) (*pb.User, error) {
-	fmt.Println("GRPC user handler: ", req.Email)
 	response := h.UserHandler.GetUserByEmail(ctx, req.Email)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.NotFound, "User not found")
+		return nil, lookupError(response.Message)
 	}
 	
 	user, ok := response.Data.(models.User)
@@ -60,7 +67,7 @@ func (h *UserGrpcHandler) GetUserById(ctx context.Context, req *pb.GetUserReques
 	response := h.UserHandler.GetUserById(ctx, req.UserId)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.NotFound, "User not found")
+		return nil, lookupError(response.Message)
 	}
 	
 	user, ok := response.Data.(models.User)
@@ -240,7 +247,7 @@ func (h *UserGrpcHandler) CreateUser(ctx context.Context, req *pb.CreateUserRequ
 	response := h.UserHandler.CreateUser(ctx, req)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.CreateUserResponse{
@@ -253,7 +260,7 @@ func (h *UserGrpcHandler) CreateUserByGoogleAccount(ctx context.Context, req *pb
 	response := h.UserHandler.CreateUserByGoogleAccount(ctx, req)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.CreateUserResponse{
@@ -266,7 +273,7 @@ func (h *UserGrpcHandler) UpdateUser(ctx context.Context, req *pb.UpdateUserRequ
 	response := h.UserHandler.UpdateUser(ctx, req)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	updatedUser, ok := response.Data.(models.User)
@@ -296,7 +303,7 @@ func (h *UserGrpcHandler) FollowUser(ctx context.Context, req *pb.FollowUserRequ
 	response = h.UserHandler.FollowUser(ctx, req, response.Data.(models.User))
 
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 
 	return &pb.FollowResponse{
@@ -314,7 +321,7 @@ func (h *UserGrpcHandler) BlockUser(ctx context.Context, req *pb.BlockUserReques
 	response := h.UserHandler.BlockUser(ctx, blockRequest)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.BlockedUserResponse{
@@ -327,7 +334,7 @@ func (h *UserGrpcHandler) ListBlockedUsers(ctx context.Context, req *pb.ListBloc
 	response := h.UserHandler.GetBlockedUsers(ctx, req.UserId)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	blockedUsers, ok := response.Data.([]models.BlockedUser)
@@ -385,7 +392,7 @@ func (h *UserGrpcHandler) ListReportedUsers(ctx context.Context, req *pb.ListRep
 	response := h.UserHandler.GetReportedUsers(ctx)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	reportUserRequest, ok := response.Data.([]models.UserReport)
@@ -435,7 +442,7 @@ func (h *UserGrpcHandler) ReportUser(ctx context.Context, req *pb.ReportUserRequ
 	response := h.UserHandler.ReportUser(ctx, reportRequest)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.ReportUserResponse{
@@ -456,7 +463,7 @@ func (h *UserGrpcHandler) BanUser(ctx context.Context, req *pb.BanUserRequest) (
 		return &pb.BanUserResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.BanUserResponse{
@@ -477,7 +484,7 @@ func (h *UserGrpcHandler) UnbanUser(ctx context.Context, req *pb.UnbanUserReques
 		return &pb.UnbanUserResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.UnbanUserResponse{
@@ -493,7 +500,7 @@ func (h *UserGrpcHandler) UnblockUser(ctx context.Context, req *pb.UnblockUserRe
 		return &pb.UnblockedUserResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.UnblockedUserResponse{
@@ -506,7 +513,7 @@ func (h *UserGrpcHandler) GetUserPreferences(ctx context.Context, req *pb.GetUse
 	response := h.UserHandler.GetUserPreferences(ctx, req.UserId)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	preferences, ok := response.Data.(models.UserPreference)
@@ -536,7 +543,7 @@ func (h *UserGrpcHandler) UpdateUserPreferences(ctx context.Context, req *pb.Upd
 	response := h.UserHandler.UpdateUserPreferences(ctx, preferences)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	updatedPreferences, ok := response.Data.(models.UserPreference)
@@ -562,7 +569,7 @@ func (h *UserGrpcHandler) AcceptReportedUser(ctx context.Context, req *pb.Report
 		return &pb.ReportStatusResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.ReportStatusResponse{
@@ -578,7 +585,7 @@ func (h *UserGrpcHandler) RejectReportedUser(ctx context.Context, req *pb.Report
 		return &pb.ReportStatusResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.ReportStatusResponse{
@@ -594,7 +601,7 @@ func (h *UserGrpcHandler) AcceptPremiumRequest(ctx context.Context, req *pb.Prem
 		return &pb.PremiumStatusResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.PremiumStatusResponse{
@@ -610,7 +617,7 @@ func (h *UserGrpcHandler) RejectPremiumRequest(ctx context.Context, req *pb.Prem
 		return &pb.PremiumStatusResponse{
 			Success: false,
 			Message: response.Message,
-		}, status.Errorf(codes.Internal, response.Message)
+		}, status.Error(codes.Internal, response.Message)
 	}
 	
 	return &pb.PremiumStatusResponse{
@@ -623,7 +630,7 @@ func (h *UserGrpcHandler) ListPremiumRequests(ctx context.Context, req *pb.ListP
 	response := h.UserHandler.GetAllPremiumRequests(ctx, req.Status)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 	
 	premiumRequests, ok := response.Data.([]models.PremiumRequest)
@@ -666,7 +673,7 @@ func (h *UserGrpcHandler) CreatePremiumRequest(ctx context.Context, req *pb.Crea
 	response := h.UserHandler.CreatePremiumRequest(ctx, req)
 	
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 
 	return &pb.PremiumRequestResponse{}, nil
@@ -774,7 +781,9 @@ func (h *UserGrpcHandler) ValidateSecurityAnswer(ctx context.Context, req *pb.Va
 		}, nil
 	}
 	
-	if strings.EqualFold(strings.TrimSpace(user.SecurityAnswer), strings.TrimSpace(req.Answer)) {
+	// Accounts without a stored answer (Google sign-in) must not match a blank one.
+	stored := strings.TrimSpace(user.SecurityAnswer)
+	if stored != "" && strings.EqualFold(stored, strings.TrimSpace(req.Answer)) {
 		return &pb.ValidateSecurityAnswerResponse{
 			Success: true,
 			Message: "Security answer validated successfully",

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: message-service
+  labels:
+    runtime: go
+    protocol: grpc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: message-service
+  template:
+    metadata:
+      labels:
+        app: message-service
+    spec:
+      containers:
+        - name: app
+          image: ay-com/message-service:dev
+          ports:
+            - {name: grpc, containerPort: 50056}
+          env:
+            - name: MESSAGE_DATABASE_DSN
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: MESSAGE_DATABASE_DSN}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: message-service
+spec:
+  selector:
+    app: message-service
+  ports:
+    - {name: grpc, port: 50056}

@@ -1,19 +1,21 @@
 <script lang="ts">
     import type { User } from "../lib/interface/interfaces";
+    import PageLoading from "../components/PageLoading.svelte";
     import SideLayout from "../components/layouts/SideLayout.svelte";
     import CenterPremiumPage from "../components/layouts/CenterPremiumPage.svelte";
 
     export let user: User | null = null;
-    export let id: string | null = null;
     let isLoading = true;
     $: isLoading = user ? false : true;
 
 </script>
 
 {#if isLoading}
-    <p>Loading...</p>
+    <PageLoading />
 {:else if user}
-    <SideLayout component={CenterPremiumPage} {user} {id} />
+    <SideLayout {user} currentPath="/premium">
+      <CenterPremiumPage {user} />
+    </SideLayout>
 {:else}
     <p>User not found.</p>
 {/if}

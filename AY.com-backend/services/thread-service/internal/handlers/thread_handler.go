@@ -153,7 +153,6 @@ func (s *ThreadHandler) CreateThread(ctx context.Context, req *pb_thread.CreateT
 	
 	response := s.ThreadRepo.CreateThread(ctx, thread, req.CategoryIds)
 	
-	fmt.Printf("Thread creation response: %v\n", response)
 	return response
 }
 

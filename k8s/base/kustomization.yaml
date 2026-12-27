@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ay-com
+
+resources:
+  - api-gateway.yaml
+  - auth-service.yaml
+  - community-service.yaml
+  - email-service.yaml
+  - message-service.yaml
+  - notification-service.yaml
+  - spam-detection-api.yaml
+  - supabase-service.yaml
+  - thread-service.yaml
+  - user-service.yaml
+
+patches:
+  - path: patches/security.yaml
+    target: {kind: Deployment}
+  - path: patches/go-service.yaml
+    target: {kind: Deployment, labelSelector: runtime=go}
+  - path: patches/grpc-probes.yaml
+    target: {kind: Deployment, labelSelector: protocol=grpc}

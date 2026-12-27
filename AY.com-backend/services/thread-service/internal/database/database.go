@@ -3,20 +3,22 @@ package database
 import (
 	"fmt"
 	"log"
+	"os"
 	"time"
 
+	"gitHub.com/Aldriczz/AY.com-backend/common/utils"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
 func InitDB() *gorm.DB {
-	dsn := "host=thread-db user=postgres password=postgres dbname=thread-service-db port=5432 sslmode=disable TimeZone=Asia/Shanghai"
+	dsn := utils.EnvOr("THREAD_DATABASE_DSN", "host=thread-db user=postgres password=postgres dbname=thread-service-db port=5432 sslmode=disable TimeZone=Asia/Shanghai")
 
 	var db *gorm.DB
 	var err error
 
 	for i := 0; i < 5; i++ {
-		db, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
+		db, err = gorm.Open(postgres.Open(dsn), utils.GormConfig(os.Stdout))
 		if err == nil {
 			break
 		}

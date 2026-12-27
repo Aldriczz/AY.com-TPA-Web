@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import type { User } from "../../lib/interface/interfaces";
   import { userAPI } from "../../lib/api/user";
+  import StateMessage from "../StateMessage.svelte";
   import PeopleProfileComponent from "./PeopleProfileComponent.svelte";
 
   export let user: User;
@@ -11,7 +12,6 @@
   export let totalPages: number = 1;
   export let loadedUsers: User[] = [];
   export let loading: boolean = false;
-  export let sortOrder: string = "followers";
 
   let error: string | null = null;
 
@@ -27,9 +27,8 @@
       error = null;
       const response = await userAPI.searchUsers(
         searchQuery,
-        String(currentPage),
-        String(pageSize),
-        sortOrder
+        currentPage,
+        pageSize
       );
 
       if (response.success) {
@@ -75,213 +74,60 @@
 </script>
 
 {#if loading}
-  <div class="loading-container">
-    {#each Array(pageSize > 9 ? 9 : pageSize) as _, i}
-      <div class="user-skeleton">
-        <div class="user-avatar-skeleton"></div>
-        <div class="user-info-skeleton">
-          <div class="name-skeleton"></div>
-          <div class="username-skeleton"></div>
-          <div class="bio-skeleton"></div>
-          <div class="button-skeleton"></div>
+  <p class="sr-only" role="status">Loading people...</p>
+  <ul class="sheet rows list" aria-hidden="true">
+    {#each [0, 1, 2, 3, 4] as i (i)}
+      <li>
+        <div class="skeleton-box picture"></div>
+        <div class="names">
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box short"></div>
         </div>
-      </div>
+      </li>
     {/each}
-  </div>
+  </ul>
 {:else if error}
-  <div class="error-message">
-    <p>{error}</p>
-    <button type="button" class="retry-button" on:click={searchUsers}>Try Again</button>
-  </div>
+  <StateMessage error title="People could not be loaded" text={error} action="Try again" on:action={searchUsers} />
 {:else if loadedUsers.length === 0}
-  <div class="no-results">
-    <p>No users found matching "{searchQuery}"</p>
-  </div>
+  <StateMessage title="Nobody found" text={`No person matches "${searchQuery}". Check the spelling or try the start of a name.`} />
 {:else}
-  <div class="users-grid">
+  <ul class="sheet rows list">
     {#each loadedUsers as userItem (userItem.user_id)}
-      <PeopleProfileComponent
-        {user}
-        profileUser={userItem}
-        onFollowClick={handleFollow}
-        showBio={true}
-      />
+      <PeopleProfileComponent {user} profileUser={userItem} onFollowClick={handleFollow} showBio={true} />
     {/each}
-  </div>
+  </ul>
 
   {#if totalPages > 1}
-    <div class="pagination">
-      <button
-        type="button"
-        class="page-button"
-        disabled={currentPage === 1}
-        on:click={() => changePage(currentPage - 1)}
-      >
-        &laquo; Prev
-      </button>
-
-      <div class="page-info">Page {currentPage} of {totalPages}</div>
-
-      <button
-        type="button"
-        class="page-button"
-        disabled={currentPage === totalPages}
-        on:click={() => changePage(currentPage + 1)}
-      >
-        Next &raquo;
-      </button>
+    <div class="pager">
+      <button type="button" class="btn small" disabled={currentPage === 1} on:click={() => changePage(currentPage - 1)}>Previous</button>
+      <span>Page {currentPage} of {totalPages}</span>
+      <button type="button" class="btn small" disabled={currentPage === totalPages} on:click={() => changePage(currentPage + 1)}>Next</button>
     </div>
   {/if}
 {/if}
 
 <style>
-  .users-grid {
+  .list {
+    padding: var(--s1) 20px;
+  }
+
+  .picture {
+    width: 48px;
+    height: 48px;
+  }
+
+  .names {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
-    padding: 16px 0;
+    flex: 1;
+    gap: var(--s2);
   }
 
-  .loading-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
-    padding: 16px 0;
+  .names .skeleton-box {
+    width: 34%;
+    height: 12px;
   }
 
-  .user-skeleton {
-    background-color: var(--bg-primary);
-    border-radius: 12px;
-    padding: 16px;
-    border: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    height: 250px;
-  }
-
-  .user-avatar-skeleton {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    margin-bottom: 12px;
-    background-color: var(--bg-secondary);
-    animation: pulse 1.5s infinite;
-  }
-
-  .user-info-skeleton {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    align-items: center;
-  }
-
-  .name-skeleton {
-    height: 20px;
-    width: 70%;
-    background-color: var(--bg-secondary);
-    margin-bottom: 8px;
-    border-radius: 4px;
-    animation: pulse 1.5s infinite;
-  }
-
-  .username-skeleton {
-    height: 16px;
-    width: 50%;
-    background-color: var(--bg-secondary);
-    margin-bottom: 12px;
-    border-radius: 4px;
-    animation: pulse 1.5s infinite 0.2s;
-  }
-
-  .bio-skeleton {
-    height: 40px;
-    width: 90%;
-    background-color: var(--bg-secondary);
-    margin-bottom: 16px;
-    border-radius: 4px;
-    animation: pulse 1.5s infinite 0.4s;
-  }
-
-  .button-skeleton {
-    height: 36px;
-    width: 80%;
-    background-color: var(--bg-secondary);
-    border-radius: 9999px;
-    margin-top: auto;
-    animation: pulse 1.5s infinite 0.6s;
-  }
-
-  @keyframes pulse {
-    0%, 100% {
-      opacity: 0.5;
-    }
-    50% {
-      opacity: 0.8;
-    }
-  }
-
-  .error-message {
-    text-align: center;
-    padding: 32px 0;
-    color: var(--error-color);
-  }
-
-  .retry-button {
-    background-color: var(--accent-color);
-    color: white;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 16px;
-    cursor: pointer;
-    margin-top: 12px;
-  }
-
-  .no-results {
-    text-align: center;
-    color: var(--text-secondary);
-    padding: 32px 0;
-  }
-
-  .pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 24px;
-    padding-bottom: 16px;
-  }
-
-  .page-button {
-    background-color: var(--accent-color);
-    color: white;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 16px;
-    cursor: pointer;
-    font-weight: 500;
-  }
-
-  .page-button:disabled {
-    background-color: var(--bg-secondary);
-    color: var(--text-secondary);
-    cursor: not-allowed;
-  }
-
-  .page-info {
-    margin: 0 16px;
-    color: var(--text-secondary);
-  }
-
-  @media (max-width: 768px) {
-    .users-grid, .loading-container {
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    }
-  }
-
-  @media (max-width: 480px) {
-    .users-grid, .loading-container {
-      grid-template-columns: 1fr;
-    }
+  .names .short {
+    width: 22%;
   }
 </style>

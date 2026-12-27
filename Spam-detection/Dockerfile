@@ -6,7 +6,8 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN python -c "import nltk; nltk.download('stopwords'); nltk.download('punkt'); nltk.download('wordnet'); nltk.download('averaged_perceptron_tagger')"
+# A shared folder, so that the data is also found when the container does not run as root.
+RUN python -m nltk.downloader -d /usr/share/nltk_data stopwords punkt wordnet averaged_perceptron_tagger
 
 COPY spam_detection_flask.py .
 COPY multinomial_nb_model.pkl .

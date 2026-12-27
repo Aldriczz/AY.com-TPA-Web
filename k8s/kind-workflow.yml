@@ -1,0 +1,74 @@
+# DRAFT, never run. GitHub ignores it here: move it to .github/workflows/kind.yml to turn it on.
+name: Kubernetes
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-24.04 # has kind and kubectl installed
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: kind create cluster --wait 120s
+
+      - name: Build the images and load them into the cluster
+        run: |
+          for service in api-gateway auth-service community-service email-service message-service \
+            notification-service supabase-service thread-service user-service; do
+            docker build -t "ay-com/$service:dev" -f "AY.com-backend/services/$service/Dockerfile" AY.com-backend
+            kind load docker-image "ay-com/$service:dev"
+          done
+          docker build -t ay-com/spam-detection-api:dev Spam-detection
+          kind load docker-image ay-com/spam-detection-api:dev
+
+      - name: Create a secret with values made up for this run
+        run: |
+          password=$(openssl rand -hex 16)
+          dsn() { echo "host=postgres port=5432 user=postgres password=$password dbname=$1 sslmode=disable"; }
+          kubectl create namespace ay-com
+          kubectl create secret generic ay-com -n ay-com \
+            --from-literal=POSTGRES_PASSWORD="$password" \
+            --from-literal=USER_DATABASE_DSN="$(dsn user)" \
+            --from-literal=THREAD_DATABASE_DSN="$(dsn thread)" \
+            --from-literal=MESSAGE_DATABASE_DSN="$(dsn message)" \
+            --from-literal=COMMUNITY_DATABASE_DSN="$(dsn community)" \
+            --from-literal=NOTIFICATION_DATABASE_DSN="$(dsn notification)" \
+            --from-literal=RABBITMQ_URI=amqp://guest:guest@rabbitmq:5672/ \
+            --from-literal=ACCESS_SECRET_JWT="$(openssl rand -hex 32)" \
+            --from-literal=REFRESH_SECRET_KEY="$(openssl rand -hex 32)" \
+            --from-literal=ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+            --from-literal=GOOGLE_CLIENT_ID=unused \
+            --from-literal=GOOGLE_CLIENT_SECRET=unused \
+            --from-literal=GOOGLE_REDIRECT_URL=http://unused.invalid \
+            --from-literal=SUPABASE_URL=http://unused.invalid \
+            --from-literal=SUPABASE_KEY=unused \
+            --from-literal=SMTP_HOST=unused.invalid \
+            --from-literal=SMTP_PORT=587 \
+            --from-literal=EMAIL_SENDER=unused@example.com \
+            --from-literal=APP_PASSWORD=unused
+
+      - run: kubectl apply -k k8s/kind
+      # Services restart until Postgres and RabbitMQ accept connections.
+      - run: kubectl wait -n ay-com --for=condition=Available deployment --all --timeout=600s
+
+      - name: Sign in as a demo user, through the gateway, auth, user service and Postgres
+        run: |
+          kubectl port-forward -n ay-com service/api-gateway 8080:8080 &
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --retry 10 --retry-delay 2 --retry-connrefused \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"alice@example.com","password":"123456"}' \
+            http://localhost:8080/api/v1/auth/login
+
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          kubectl get pods -n ay-com
+          kubectl get events -n ay-com --sort-by=.lastTimestamp | tail -40
+          kubectl logs -n ay-com --all-containers --prefix --tail=30 -l 'app' --max-log-requests 20

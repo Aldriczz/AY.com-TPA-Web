@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount, onDestroy, createEventDispatcher } from "svelte";
   import type { Thread, User } from "../../lib/interface/interfaces";
+  import StateMessage from "../StateMessage.svelte";
   import ThreadComponent from "./ThreadComponent.svelte";
-    import ThreadSkeleton from "./ThreadSkeleton.svelte";
+  import ThreadSkeleton from "./ThreadSkeleton.svelte";
 
   const dispatch = createEventDispatcher();
 
@@ -67,7 +68,7 @@
   });
 </script>
 
-<div class="threads-container">
+<div class="stack">
   {#if threads.length > 0}
     {#each threads as thread, index (index)}
       {#if thread.parent_thread_id == null || thread.is_reposted}
@@ -76,51 +77,13 @@
     {/each}
 
     {#if loading && hasMore}
-      <div class="loading-container">
-        <ThreadSkeleton />
-        <ThreadSkeleton />
-      </div>
+      <ThreadSkeleton />
     {/if}
 
-    {#if !hasMore && threads.length > 0}
-      <div class="end-message">
-        <p>You're all caught up!</p>
-      </div>
+    {#if !hasMore}
+      <p class="end">That is everything for now.</p>
     {/if}
   {:else if !loading}
-    <div class="no-threads">
-      <p>No threads available.</p>
-    </div>
+    <StateMessage title="No posts yet" text="New posts appear here." />
   {/if}
 </div>
-
-<style>
-  .threads-container {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .loading-container {
-    padding: 8px 0;
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  .end-message {
-    text-align: center;
-    padding: 20px;
-    color: var(--text-secondary);
-    font-size: 0.9em;
-  }
-
-  .no-threads {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-secondary);
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-</style>

@@ -107,7 +107,6 @@ export async function fetchUserPreferences(userId: string): Promise<boolean> {
 
   try {
     const response = await userAPI.getUserPreferences(userId);
-    console.log("User preferences response", response);
     if (response && response.success) {
       if (response.data.font_size) {
         setFontSize(response.data.font_size as FontSize);

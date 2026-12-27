@@ -47,7 +47,6 @@ class WebSocketService {
           console.error("Authentication failed, cannot connect to WebSocket");
           return;
         }
-        console.log("WEBSOCKET USERID: ", userId);
         const protocol = "ws:";
         const host = "localhost:8080";
         const wsUrl = `${protocol}//${host}/api/v1/ws?userId=${userId}&token=${encodeURIComponent(token)}`;
@@ -56,8 +55,13 @@ class WebSocketService {
 
         this.socket.onopen = () => {
           connected.set(true);
-          console.log("WebSocket connection established");
           this.reconnectAttempts = 0;
+
+          // Covers a conversation opened before the socket was ready, and every reconnect.
+          const conversationId = get(activeConversation);
+          if (conversationId) {
+            this.joinConversation(conversationId);
+          }
         };
 
         this.socket.onmessage = (event) => {
@@ -67,9 +71,7 @@ class WebSocketService {
         this.socket.onclose = (event) => {
           connected.set(false);
 
-          if (event.code === 1000) {
-            console.log("WebSocket closed normally");
-          } else {
+          if (event.code !== 1000) {
             this.attemptReconnect(userId);
           }
         };
@@ -106,7 +108,6 @@ class WebSocketService {
   }
 
   private handleMessage(event: MessageEvent): void {
-    console.log("Processing WebSocket message:", event.type);
 
     switch (event.type) {
       case "new_message":
@@ -127,8 +128,6 @@ class WebSocketService {
       case "error":
         this.handleError(event.data);
         break;
-      default:
-        console.log("Unhandled message type:", event.type);
     }
   }
 
@@ -141,16 +140,13 @@ class WebSocketService {
   }
 
   private handleError(data: { message: string }): void {
-    console.log("WebSocket error:", data.message);
     webSocketErrMessage.set(data.message);
   }
 
 
   private handleNewMessage(message: Message): void {
-    console.log("New message received:", message);
 
     const currentActiveConversation = get(activeConversation);
-    console.log("Current active conversation:", currentActiveConversation);
 
     if (currentActiveConversation && message.conversation_id === currentActiveConversation) {
       messageStore.update(messages => {
@@ -161,7 +157,6 @@ class WebSocketService {
         return messages;
       });
     }
-    console.log("Message store after new message:", get(messageStore));
     this.updateConversationWithLatestMessage(message);
   }
 
@@ -233,8 +228,6 @@ class WebSocketService {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
       return;
     }
-    console.log("Sending message via WebSocket:", content);
-    console.log("Sending message via CONVID:", conversationId);
     const message = {
       type: "send_message",
       data: {

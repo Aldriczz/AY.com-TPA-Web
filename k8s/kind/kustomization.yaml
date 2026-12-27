@@ -1,0 +1,15 @@
+# The services with throwaway databases, cache and queue. For a temporary kind cluster only: nothing is kept.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ay-com
+
+resources:
+  - ../base
+  - postgres.yaml
+  - rabbitmq.yaml
+  - redis.yaml
+
+configMapGenerator:
+  - name: databases
+    files: [databases.sql]

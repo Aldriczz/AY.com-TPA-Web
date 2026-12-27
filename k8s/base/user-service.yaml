@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  labels:
+    runtime: go
+    protocol: grpc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: app
+          image: ay-com/user-service:dev
+          ports:
+            - {name: grpc, containerPort: 50051}
+          env:
+            - name: USER_DATABASE_DSN
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: USER_DATABASE_DSN}
+            - name: RABBITMQ_URI
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: RABBITMQ_URI}
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef: {name: ay-com, key: ENCRYPTION_KEY}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+spec:
+  selector:
+    app: user-service
+  ports:
+    - {name: grpc, port: 50051}

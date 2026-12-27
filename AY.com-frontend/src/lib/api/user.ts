@@ -22,7 +22,6 @@ export const userAPI = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("getTopThreeUsersByFollowers response", response);
         return response;
     },
     async getUserById(id: string) {
@@ -30,7 +29,6 @@ export const userAPI = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("getUserById response", response);
         return response;
     },
 
@@ -55,7 +53,6 @@ export const userAPI = {
                 followingId: userIdToFollow,
             },
         });
-        console.log("followUser response", response);
         return response;
     },
 
@@ -87,7 +84,6 @@ export const userAPI = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("getReportedUsers response", response);
         return response;
     },
     async rejectReportedUserRequest(requestId : string) {
@@ -172,7 +168,6 @@ export const userAPI = {
             method: "GET",
             requiresAuth: true,
         });
-        console.log("getPremiumRequests response", response);
         return response;
     },
     async rejectPremiumRequest(requestId : string) {

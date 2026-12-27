@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { User } from "../lib/interface/interfaces";
+    import PageLoading from "../components/PageLoading.svelte";
     import SideLayout from "../components/layouts/SideLayout.svelte";
     import CenterBookmarksPage from "../components/layouts/CenterBookmarksPage.svelte";
 
@@ -10,9 +11,11 @@
 </script>
 
 {#if isLoading}
-    <p>Loading...</p>
+    <PageLoading />
 {:else if user}
-    <SideLayout component={CenterBookmarksPage} {user} currentPath="/bookmarks" />
+    <SideLayout {user} currentPath="/bookmarks">
+      <CenterBookmarksPage {user} />
+    </SideLayout>
 {:else}
     <p>User not found.</p>
 {/if}

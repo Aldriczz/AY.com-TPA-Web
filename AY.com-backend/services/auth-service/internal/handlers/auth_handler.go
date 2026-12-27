@@ -50,7 +50,6 @@ func (s *AuthHandler) Login(ctx context.Context, email, password string) utils.R
             Data:    nil,
         }
     }
-	fmt.Printf("AUTH_HANDLER login for email: %s\n", email)
     return utils.ResponseFormat{
         Success: true,
         Message: "Successfully logged in",
@@ -92,12 +91,8 @@ func (s *AuthHandler) ValidateToken(ctx context.Context, token string) (*utils.J
 }
 
 func (s *AuthHandler) SendVerificationCode(ctx context.Context, email string) utils.ResponseFormat {
-	fmt.Printf("Sending verification code to email: %s\n", email)
-	
 	rand.Seed(time.Now().UnixNano())
 	code := strconv.Itoa(rand.Intn(900000) + 100000)
-	
-	fmt.Printf("Generated code: %s\n", code)
 	
 	redisKey := fmt.Sprintf("verification:%s", email)
 	redisErr := s.redisService.Set(redisKey, code, 5*time.Minute)
@@ -109,12 +104,6 @@ func (s *AuthHandler) SendVerificationCode(ctx context.Context, email string) ut
 		}
 	}
 	
-	storedCode, err := s.redisService.Get(redisKey)
-	if err != nil {
-		fmt.Printf("Failed to verify code storage: %v\n", err)
-	} else {
-		fmt.Printf("Verified code in Redis: %s\n", storedCode)
-	}
 	s.publishEmail(
 		"Verification",
 		"system",
@@ -124,8 +113,6 @@ func (s *AuthHandler) SendVerificationCode(ctx context.Context, email string) ut
 		email,
 	)
 	
-	fmt.Printf("Verification code sent to email: %s\n", email)
-
 	return utils.ResponseFormat{
 		Success: true,
 		Message: "Verification code sent to your email",

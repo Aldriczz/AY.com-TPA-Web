@@ -57,7 +57,6 @@ type EmailData struct {
 
 func (h *EmailHandler) SendEmail(data EmailData) error {
 	h.logger.Info("Sending email",
-		zap.String("to", data.To),
 		zap.String("subject", data.Subject))
 	
 	// Setup message headers
@@ -119,7 +118,6 @@ func (h *EmailHandler) SendEmail(data EmailData) error {
 	}
 	
 	h.logger.Info("Email sent successfully",
-		zap.String("to", data.To),
 		zap.String("subject", data.Subject))
 	
 	return nil

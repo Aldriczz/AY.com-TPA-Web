@@ -38,7 +38,7 @@ func main() {
 		zap.String("environment", environment))
 
 	logger.Info("Establishing connection to User Service")
-	userConn, err := grpc.Dial("user-service:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	userConn, err := grpc.Dial(utils.EnvOr("USER_SERVICE_ADDR", "user-service:50051"), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		logger.Error("Failed to connect to user service", zap.Error(err))
 		os.Exit(1)
@@ -57,7 +57,7 @@ func main() {
 		time.Hour*24,  	)
 	
 	logger.Debug("Setting up Redis service")
-	redisSvc := utils.NewRedisService("redis-service:6379", "", 0)
+	redisSvc := utils.NewRedisService(utils.EnvOr("REDIS_ADDR", "redis-service:6379"), "", 0)
 	
 	logger.Debug("Setting up handlers")
 	authHandler := handlers.NewAutHandler(authRepo, jwtUtil, redisSvc)

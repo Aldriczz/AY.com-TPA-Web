@@ -119,7 +119,7 @@ func Seed(db *gorm.DB) error {
 		messageMedia := models.MessageMedia{
 			MediaID:   uuid.NewString(),
 			MessageID: mediaMessageID,
-			MediaURL:  "https://ribocpadbbpontclcays.supabase.co/storage/v1/object/public/message_media/project_screenshot.jpg",
+			MediaURL:  "/demo/screenshot.svg",
 			MediaType: "image",
 			CreatedAt: time.Now().Add(-20 * time.Hour),
 		}

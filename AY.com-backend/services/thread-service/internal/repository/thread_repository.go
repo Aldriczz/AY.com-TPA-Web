@@ -18,6 +18,9 @@ type ThreadRepository struct {
 	DB *gorm.DB
 }
 
+// ThreadNotFoundMessage lets the gRPC layer tell a missing or not-owned thread from a database failure.
+const ThreadNotFoundMessage = "Thread not found"
+
 func NewThreadRepository(db *gorm.DB) *ThreadRepository {
 	return &ThreadRepository{
 		DB: db,
@@ -469,6 +472,16 @@ func (r *ThreadRepository) GetBookmarkThreads(ctx context.Context, userId string
 }
 
 func (r *ThreadRepository) DeleteThread(ctx context.Context, req *pb_thread.DeleteThreadRequest) utils.ResponseFormat {
+	// Media and replies are deleted by thread id alone, so ownership has to be settled first.
+	var owned int64
+	if err := r.DB.WithContext(ctx).Model(&models.Thread{}).
+		Where("thread_id = ? AND user_id = ?", req.ThreadId, req.UserId).Count(&owned).Error; err != nil {
+		return utils.ResponseFormat{Success: false, Message: fmt.Sprintf("Failed to look up thread: %v", err)}
+	}
+	if owned == 0 {
+		return utils.ResponseFormat{Success: false, Message: ThreadNotFoundMessage}
+	}
+
 	tx := r.DB.WithContext(ctx).Begin()
 
 	if err := tx.Where("thread_id = ?", req.ThreadId).Delete(&models.ThreadMedia{}).Error; err != nil {
@@ -480,20 +493,21 @@ func (r *ThreadRepository) DeleteThread(ctx context.Context, req *pb_thread.Dele
 		}
 	}
 
-	if err := tx.Where("thread_id = ? AND user_id = ?", req.ThreadId, req.UserId).Delete(&models.Thread{}).Error; err != nil {
-		tx.Rollback()
-		return utils.ResponseFormat{
-			Success: false,
-			Message: fmt.Sprintf("Failed to delete thread: %v", err),
-			Data:    nil,
-		}
-	}
-
+	// Replies go first: deleting the parent sets their parent_thread_id to NULL.
 	if err := tx.Where("parent_thread_id = ?", req.ThreadId).Delete(&models.Thread{}).Error; err != nil {
 		tx.Rollback()
 		return utils.ResponseFormat{
 			Success: false,
 			Message: fmt.Sprintf("Failed to delete replies: %v", err),
+			Data:    nil,
+		}
+	}
+
+	if err := tx.Where("thread_id = ? AND user_id = ?", req.ThreadId, req.UserId).Delete(&models.Thread{}).Error; err != nil {
+		tx.Rollback()
+		return utils.ResponseFormat{
+			Success: false,
+			Message: fmt.Sprintf("Failed to delete thread: %v", err),
 			Data:    nil,
 		}
 	}
@@ -715,11 +729,11 @@ func (r *ThreadRepository) PinThread(ctx context.Context, req *pb_thread.PinThre
 
 	if req.LastPin == "" {
 		var thread models.Thread
-		if err := tx.Where("thread_id = ?", req.ThreadId).First(&thread).Error; err != nil {
+		if err := tx.Where("thread_id = ? AND user_id = ?", req.ThreadId, req.UserId).First(&thread).Error; err != nil {
 			tx.Rollback()
 			return utils.ResponseFormat{
 				Success: false,
-				Message: "Thread not found",
+				Message: ThreadNotFoundMessage,
 				Data:    nil,
 			}
 		}
@@ -746,7 +760,7 @@ func (r *ThreadRepository) PinThread(ctx context.Context, req *pb_thread.PinThre
 	}
 
 	var lastThread models.Thread
-	if err := tx.Where("thread_id = ?", req.LastPin).First(&lastThread).Error; err == nil && lastThread.IsPinned {
+	if err := tx.Where("thread_id = ? AND user_id = ?", req.LastPin, req.UserId).First(&lastThread).Error; err == nil && lastThread.IsPinned {
 		if err := tx.Model(&models.Thread{}).
 			Where("thread_id = ?", req.LastPin).
 			UpdateColumn("is_pinned", false).Error; err != nil {
@@ -759,15 +773,20 @@ func (r *ThreadRepository) PinThread(ctx context.Context, req *pb_thread.PinThre
 		}
 	}
 
-	if err := tx.Model(&models.Thread{}).
-		Where("thread_id = ?", req.ThreadId).
-		UpdateColumn("is_pinned", true).Error; err != nil {
+	pinned := tx.Model(&models.Thread{}).
+		Where("thread_id = ? AND user_id = ?", req.ThreadId, req.UserId).
+		UpdateColumn("is_pinned", true)
+	if pinned.Error != nil {
 		tx.Rollback()
 		return utils.ResponseFormat{
 			Success: false,
 			Message: "Failed to pin new thread",
 			Data:    nil,
 		}
+	}
+	if pinned.RowsAffected == 0 {
+		tx.Rollback()
+		return utils.ResponseFormat{Success: false, Message: ThreadNotFoundMessage}
 	}
 
 	tx.Commit()

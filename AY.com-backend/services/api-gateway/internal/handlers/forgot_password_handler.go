@@ -14,12 +14,14 @@ import (
 type ForgotPasswordHandler struct {
 	client pb.UserServiceClient
 	logger utils.Logger
+	limiter *RateLimiter
 }
 
-func NewForgotPasswordHandler(client pb.UserServiceClient, logger utils.Logger) *ForgotPasswordHandler {
+func NewForgotPasswordHandler(client pb.UserServiceClient, logger utils.Logger, limiter *RateLimiter) *ForgotPasswordHandler {
 	return &ForgotPasswordHandler{
 		client: client,
 		logger: logger,
+		limiter: limiter,
 	}
 }
 
@@ -92,7 +94,9 @@ func (h *ForgotPasswordHandler) GetSecurityQuestion(c *gin.Context) {
 // @Success 200 {object} utils.ResponseFormat
 // @Failure 400 {object} utils.ResponseFormat
 // @Failure 404 {object} utils.ResponseFormat
+// @Failure 429 {object} utils.ResponseFormat
 // @Failure 500 {object} utils.ResponseFormat
+// @Failure 503 {object} utils.ResponseFormat
 // @Router /auth/forgot-password/validate-answer [post]
 func (h *ForgotPasswordHandler) ValidateSecurityAnswer(c *gin.Context) {
 	var request struct {
@@ -105,6 +109,10 @@ func (h *ForgotPasswordHandler) ValidateSecurityAnswer(c *gin.Context) {
 			Success: false,
 			Message: "Invalid request: " + err.Error(),
 		})
+		return
+	}
+
+	if !h.limiter.allow(c, answerLimit, request.UserID) {
 		return
 	}
 
@@ -132,6 +140,7 @@ func (h *ForgotPasswordHandler) ValidateSecurityAnswer(c *gin.Context) {
 		return
 	}
 
+	h.limiter.succeeded(answerLimit, request.UserID)
 	c.JSON(http.StatusOK, utils.ResponseFormat{
 		Success: true,
 		Message: "Security answer validated successfully",
@@ -147,11 +156,14 @@ func (h *ForgotPasswordHandler) ValidateSecurityAnswer(c *gin.Context) {
 // @Param data body map[string]string true "Password reset data"
 // @Success 200 {object} utils.ResponseFormat
 // @Failure 400 {object} utils.ResponseFormat
+// @Failure 429 {object} utils.ResponseFormat
 // @Failure 500 {object} utils.ResponseFormat
+// @Failure 503 {object} utils.ResponseFormat
 // @Router /auth/forgot-password/reset-password [post]
 func (h *ForgotPasswordHandler) ResetPassword(c *gin.Context) {
 	var request struct {
 		UserID          string `json:"user_id" binding:"required"`
+		Answer          string `json:"answer" binding:"required"`
 		NewPassword     string `json:"new_password" binding:"required"`
 		ConfirmPassword string `json:"confirm_password" binding:"required"`
 	}
@@ -164,8 +176,26 @@ func (h *ForgotPasswordHandler) ResetPassword(c *gin.Context) {
 		return
 	}
 
+	if !h.limiter.allow(c, answerLimit, request.UserID) {
+		return
+	}
+
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
 	defer cancel()
+
+	// This endpoint is public, so the answer is the only proof of identity it gets.
+	answer, err := h.client.ValidateSecurityAnswer(ctx, &pb.ValidateSecurityAnswerRequest{
+		UserId: request.UserID,
+		Answer: request.Answer,
+	})
+	if err != nil || !answer.Success {
+		c.JSON(http.StatusBadRequest, utils.ResponseFormat{
+			Success: false,
+			Message: "Incorrect security answer",
+		})
+		return
+	}
+	h.limiter.succeeded(answerLimit, request.UserID)
 
 	response, err := h.client.ResetPassword(ctx, &pb.ResetPasswordRequest{
 		UserId:          request.UserID,

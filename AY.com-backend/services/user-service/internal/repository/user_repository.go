@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"sort"
@@ -13,6 +14,16 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
+
+var ErrUserNotFound = errors.New("user not found")
+
+// lookupMessage tells a user who does not exist from a database that did not answer.
+func lookupMessage(err error) string {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return ErrUserNotFound.Error()
+	}
+	return "failed to look up the user"
+}
 
 type UserRepository struct {
 	DB *gorm.DB
@@ -91,11 +102,10 @@ func (r *UserRepository) GetUsersByIds(ctx context.Context, userIds []string) ut
 func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) utils.ResponseFormat {
 	var user models.User
 	result := r.DB.WithContext(ctx).Where("email = ?", email).First(&user)
-	fmt.Println("REPO user: ", user.Email)
 	if result.Error != nil {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Failed to get user by email",
+			Message: lookupMessage(result.Error),
 			Data:    nil,
 		}
 	}
@@ -114,7 +124,7 @@ func (r *UserRepository) GetUserById(ctx context.Context, id string) utils.Respo
 	if result.Error != nil {
 		return utils.ResponseFormat{
 			Success: false,
-			Message: "Failed to get user by email",
+			Message: lookupMessage(result.Error),
 			Data:    nil,
 		}
 	}

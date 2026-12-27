@@ -6,4 +6,6 @@
     export let user: User;
 </script>
 
-<SideLayout component={CenterHomePage} {user} currentPath="/" />
+<SideLayout {user} currentPath="/">
+  <CenterHomePage {user} />
+</SideLayout>

@@ -5,6 +5,7 @@
   import ThreadComposer from "../thread/ThreadComposer.svelte";
   import ThreadComponent from "../thread/ThreadComponent.svelte";
   import ThreadSkeleton from "../thread/ThreadSkeleton.svelte";
+  import StateMessage from "../StateMessage.svelte";
   import type { ResponseFormat } from "../../utils/payload";
 
   export let user: User;
@@ -16,6 +17,7 @@
   let loading = false;
   let initialLoading = true;
   let hasMore = true;
+  let failed = false;
   let contentColumnElement: HTMLElement | null = null;
   let isScrolling = false;
   let scrollTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -29,6 +31,7 @@
     }
 
     loading = true;
+    failed = false;
 
     try {
       let res : ResponseFormat;
@@ -39,12 +42,11 @@
       }
 
       if (res.success && res.data) {
-        const newThreads = res.data.threads as Thread[];
+        const newThreads = (res.data.threads || []) as Thread[];
         if (resetPage) {
           threads = newThreads;
         } else {
           threads = [...threads, ...newThreads];
-          console.log(`Added ${newThreads.length} new threads`);
         }
 
         hasMore = res.data.has_more === true;
@@ -53,8 +55,10 @@
         }
       } else {
         hasMore = false;
+        failed = !res.success;
       }
-    } catch (error : Error) {
+    } catch (error) {
+      failed = true;
       console.error("Failed to fetch threads:", error);
       hasMore = false;
     } finally {
@@ -111,7 +115,6 @@
           if (contentColumnElement &&
               contentColumnElement.scrollHeight <= contentColumnElement.clientHeight &&
               hasMore && !loading) {
-            console.log("Content area not filled, loading more threads automatically");
             page++;
             fetchThreads(activeTab, false);
           }
@@ -128,32 +131,36 @@
   });
 </script>
 
-<main class="home-container">
-  <div class="tab-header">
-    <div
-      class="tab {activeTab === "forYou" ? "active" : ""}"
-      on:click={() => switchTab("forYou")}
-    >
-      For you
+<main>
+  <div class="page-head">
+    <div class="page-title">
+      <h1>Home</h1>
     </div>
-    <div
-      class="tab {activeTab === "following" ? "active" : ""}"
-      on:click={() => switchTab("following")}
-    >
-      Following
+    <div class="tabs">
+      <button type="button" class="tab" class:active={activeTab === "forYou"} aria-pressed={activeTab === "forYou"} on:click={() => switchTab("forYou")}>Everyone</button>
+      <button type="button" class="tab" class:active={activeTab === "following"} aria-pressed={activeTab === "following"} on:click={() => switchTab("following")}>Following</button>
     </div>
   </div>
 
   <ThreadComposer {user} parentThreadId={null} on:threadCreated={handleNewThread} />
 
   {#if initialLoading}
-    <div class="loading-container">
+    <p class="sr-only" role="status">Loading posts...</p>
+    <div class="stack">
       <ThreadSkeleton />
-      <ThreadSkeleton />
-      <ThreadSkeleton />
+      <ThreadSkeleton compact />
+      <ThreadSkeleton compact />
     </div>
+  {:else if failed && threads.length === 0}
+    <StateMessage error title="The feed could not be loaded" text="The server did not answer as expected. Your own posts are not lost." action="Try again" on:action={() => fetchThreads(activeTab)} />
+  {:else if threads.length === 0}
+    {#if activeTab === "following"}
+      <StateMessage title="Nothing here yet" text="Posts from people that you follow appear here. Follow somebody from their profile." />
+    {:else}
+      <StateMessage title="No posts yet" text="Write the first one above." />
+    {/if}
   {:else}
-    <div class="threads-container">
+    <div class="stack">
       {#each threads as thread, index (index)}
         {#if thread.parent_thread_id == null || thread.is_reposted}
           <ThreadComponent {thread} {user} compact={true} />
@@ -161,95 +168,12 @@
       {/each}
 
       {#if loading && hasMore}
-        <div class="loading-container">
-          <ThreadSkeleton compact={true} />
-          <ThreadSkeleton compact={true} />
-        </div>
+        <ThreadSkeleton compact={true} />
       {/if}
 
-      {#if !hasMore && threads}
-        <div class="end-message">
-          <p>You're all caught up!</p>
-        </div>
-      {/if}
-
-      {#if !loading && !threads}
-        <div class="no-threads">
-          <p>No threads available.</p>
-        </div>
+      {#if !hasMore}
+        <p class="end">That is everything for now.</p>
       {/if}
     </div>
   {/if}
 </main>
-
-<style>
-  .home-container {
-    width: 100%;
-  }
-
-  .tab-header {
-    display: flex;
-    border-bottom: 1px solid var(--border-color);
-    position: sticky;
-    top: 0;
-    background-color: var(--bg-primary);
-    z-index: 10;
-  }
-
-  .tab {
-    flex: 1;
-    text-align: center;
-    padding: 16px 0;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    position: relative;
-  }
-
-  .tab:hover {
-    background-color: var(--hover-color);
-  }
-
-  .tab.active::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70px;
-    height: 4px;
-    background-color: var(--primary-color);
-    border-radius: 2px;
-  }
-
-  .loading-container {
-    padding: 8px 0;
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  .threads-container {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .end-message {
-    text-align: center;
-    padding: 20px;
-    color: var(--text-secondary);
-    font-size: 0.9em;
-    border-top: 1px solid var(--border-color);
-    margin-top: 10px;
-  }
-
-  .no-threads {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-secondary);
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-</style>

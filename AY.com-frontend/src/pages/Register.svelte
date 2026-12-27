@@ -1,24 +1,12 @@
-<script lang="ts">  import { navigate } from "svelte-routing";
+<script lang="ts">  import { link, navigate } from "svelte-routing";
   import Alert from "../components/Alert.svelte";
   import Input from "../components/Input.svelte";
   import Button from "../components/Button.svelte";
-  import { onMount } from "svelte";
-  import "../styles/RegisterPageStyle.css";
+  import AuthShell from "../components/layouts/AuthShell.svelte";
+  import { onMount, tick } from "svelte";
+  import { get } from "svelte/store";
+  import { theme } from "../lib/store/themeStore";
   import { auth } from "../lib/api/auth";
-
-  declare global {
-    interface Window {
-      google: {
-        accounts: {
-          id: {
-            initialize: (config: any) => void;
-            renderButton: (container: HTMLElement, options: any) => void;
-            prompt: () => void;
-          };
-        };
-      };
-    }
-  }
 
   let registrationStep = 1;
 
@@ -55,8 +43,7 @@
     { value: "What is your favorite video game?", label: "What is your favorite video game?" },
     { value: "What was the name of your first school?", label: "What was the name of your first school?" },
     { value: "What was your childhood nickname?", label: "What was your childhood nickname?" },
-  ];  let mounted = false;
-  let recaptchaLoaded = false;
+  ];
   let recaptchaInstance: number; 
   const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
@@ -99,9 +86,6 @@
     if (age < 13) return "You must be at least 13 years old to register";
     return "";
   };  onMount(() => {
-    setTimeout(() => {
-      mounted = true;
-    }, 100);
 
     const recaptchaScript = document.createElement("script");
     recaptchaScript.src = "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoaded&render=explicit";
@@ -258,11 +242,11 @@
   }
   function renderRecaptcha() {
     if (window.grecaptcha && document.getElementById("register-recaptcha")) {
-      recaptchaLoaded = true;
+
       recaptchaInstance = window.grecaptcha.render("register-recaptcha", {
         "sitekey": "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
         "callback": onRecaptchaVerify,
-        "theme": "light"
+        "theme": get(theme)
       });
     }
   }
@@ -331,7 +315,7 @@
         isSuccess = false;
       }
     } catch (error) {
-      message = "Failed to send verification code: " + (error.message || "Unknown error");
+      message = "Failed to send verification code: " + (error instanceof Error ? error.message : "Unknown error");
       isSuccess = false;
     } finally {
       isLoading = false;
@@ -406,647 +390,184 @@
     if (timerInterval) {
       clearInterval(timerInterval);
     }
+    // The first step is built again, so its check needs a new widget.
+    tick().then(renderRecaptcha);
   }
 </script>
 
-<div class="register-wrapper">
-  <div class="register-container">
-    <div class="register-card" class:mounted>
-      <div class="register-header">
-        <div class="brand-logo">AY.com</div>
-        <h1 class="register-title">Create an account</h1>
-        <p class="register-subtitle">
-          {#if registrationStep === 1}
-            Join our community today
-          {:else}
-            Verify your email address
-          {/if}
-        </p>
+<AuthShell
+  title={registrationStep === 1 ? "Create an account" : "Check your email"}
+  text={registrationStep === 1 ? "Every field with a star is needed. We send a code to your email next." : ""}
+>
+  {#if registrationStep === 1}
+    <form on:submit|preventDefault={() => moveToStep2()}>
+      <fieldset>
+        <legend>You</legend>
+        <Input type="text" name="name" bind:value={name} label="Name" error={nameError} required />
+        <Input type="text" name="username" bind:value={username} label="Username" required />
+        <Input type="date" name="dateOfBirth" bind:value={dateOfBirth} label="Date of birth" error={ageError} required />
+        <div class="field" role="radiogroup" aria-labelledby="gender-label">
+          <span class="label" id="gender-label">Gender <span class="required" aria-hidden="true">*</span></span>
+          <div class="radios">
+            {#each genderOptions as option (option.value)}
+              <label class="check">
+                <input type="radio" name="gender" value={option.value} bind:group={gender} />
+                <span>{option.label}</span>
+              </label>
+            {/each}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Signing in</legend>
+        <Input type="email" name="email" bind:value={email} label="Email address" error={emailError} required />
+        <Input type="password" name="password" bind:value={password} label="Password" error={passwordError} required />
+        <p class="hint under">At least 8 characters, with a capital letter, a small letter, a number and a symbol.</p>
+        <Input type="password" name="confirmPassword" bind:value={confirmPassword} label="Password again" error={confirmPasswordError} required />
+        <div class="field">
+          <label for="securityQuestion">Security question <span class="required" aria-hidden="true">*</span></label>
+          <select id="securityQuestion" class="input" bind:value={securityQuestion} required>
+            <option value="">Choose a question</option>
+            {#each securityQuestions as question (question.value)}
+              <option value={question.value}>{question.label}</option>
+            {/each}
+          </select>
+        </div>
+        <Input type="text" name="securityAnswer" bind:value={securityAnswer} label="Your answer" required />
+      </fieldset>
+
+      <fieldset>
+        <legend>Pictures</legend>
+        <div class="field">
+          <label for="profilePicture">Profile picture <span class="required" aria-hidden="true">*</span></label>
+          <input class="input" type="file" accept="image/*" name="profilePicture" id="profilePicture" on:change={handleProfilePictureFileChange} required />
+        </div>
+        <div class="field">
+          <label for="bannerPicture">Banner <span class="required" aria-hidden="true">*</span></label>
+          <input class="input" type="file" accept="image/*" name="banner" id="bannerPicture" on:change={handleBannerFileChange} required />
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="check">
+          <input type="checkbox" id="terms" bind:checked={agreeToTerms}>
+          <span>I agree to the terms of service and the privacy policy. <span class="hint">Both texts are not published yet.</span></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="newsletter" bind:checked={subscribeToNewsletter}>
+          <span>Send me the newsletter</span>
+        </label>
       </div>
 
-      <div class="register-body">
-        {#if registrationStep === 1}
-          <form on:submit|preventDefault={() => moveToStep2()}>
-            {#if message}
-              <Alert type={isSuccess ? "success" : "error"} {message} />
-            {/if}
+      <div class="recaptcha"><div id="register-recaptcha"></div></div>
 
-            <div class="form-group">
-              <Input
-                type="text"
-                name="name"
-                bind:value={name}
-                placeholder="Name"
-                label="Name"
-                error={nameError}
-                required
-              />
-            </div>
+      {#if message}
+        {#key message}<Alert type={isSuccess ? "success" : "error"} {message} />{/key}
+      {/if}
 
-            <div class="form-group">
-              <Input
-                type="text"
-                name="username"
-                bind:value={username}
-                placeholder="Username"
-                label="Username"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <Input
-                type="email"
-                name="email"
-                bind:value={email}
-                placeholder="Email address"
-                label="Email address"
-                error={emailError}
-                required
-              />
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <Input
-                  type="password"
-                  name="password"
-                  bind:value={password}
-                  placeholder="Password"
-                  label="Password"
-                  error={passwordError}
-                  required
-                />
-              </div>
-
-              <div class="form-col">
-                <Input
-                  type="password"
-                  name="confirmPassword"
-                  bind:value={confirmPassword}
-                  placeholder="Confirm password"
-                  label="Confirm password"
-                  error={confirmPasswordError}
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <Input
-                type="date"
-                name="dateOfBirth"
-                bind:value={dateOfBirth}
-                label="Date of Birth"
-                error={ageError}
-                required
-              />
-            </div>
-
-            <label class="label">Gender <span class="required">*</span></label>
-            <div class="radio-group">
-              {#each genderOptions as option (option.value)}
-                <label class="radio-option">
-                  <input
-                    type="radio"
-                    name="gender"
-                    value={option.value}
-                    bind:group={gender}
-                  />
-                  <span>{option.label}</span>
-                </label>
-              {/each}
-            </div>            <div class="form-group">              <label class="label" for="securityQuestion">Security Question <span class="required">*</span></label>
-              <div class="select-wrapper">
-                <select
-                  id="securityQuestion"
-                  class="select-input"
-                  bind:value={securityQuestion}
-                  required
-                >
-                  <option value="">Select a question</option>
-                  {#each securityQuestions as question (question.value)}
-                    <option value={question.value}>{question.label}</option>
-                  {/each}
-                </select>
-                <div class="select-arrow"></div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <Input
-                type="text"
-                name="securityAnswer"
-                bind:value={securityAnswer}
-                placeholder="Your answer"
-                label="Security Answer"
-                required
-              />
-            </div>
-
-            <div class="file-inputs">
-              <div class="file-input-group">
-                <label for="profilePicture" class="label">Profile Picture <span class="required">*</span></label>
-                <div class="file-input-wrapper">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    name="profilePicture"
-                    id="profilePicture"
-                    on:change={handleProfilePictureFileChange}
-                    placeholder="Profile Picture"
-                    required
-                    class="file-input"
-                  />
-                  <label for="profilePicture" class="file-label">
-                    {profilePicture ? profilePicture.name : "Choose file"}
-                  </label>
-                </div>
-              </div>
-
-              <div class="file-input-group">                <label for="bannerPicture" class="label">Banner Picture <span class="required">*</span></label>
-                <div class="file-input-wrapper">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    name="banner"
-                    id="bannerPicture"
-                    on:change={handleBannerFileChange}
-                    placeholder="Banner Picture"
-                    required
-                    class="file-input"
-                  />
-                  <label for="bannerPicture" class="file-label">
-                    {bannerPicture ? bannerPicture.name : "Choose file"}
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div class="terms-checkbox">
-              <input type="checkbox" id="terms" bind:checked={agreeToTerms}>
-              <label for="terms">
-                I agree to the <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>
-              </label>
-            </div>
-
-            <div class="newsletter-checkbox">
-              <input type="checkbox" id="newsletter" bind:checked={subscribeToNewsletter}>
-              <label for="newsletter">
-                Subscribe to newsletters and updates
-              </label>
-            </div>            <div class="recaptcha-container">
-              <div id="register-recaptcha"></div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              fullWidth={true}
-              variant="primary"
-            >
-              {isLoading ? "Processing..." : "Continue"}
-            </Button>
-
-            <div class="separator">
-              <span>OR</span>
-            </div>
-
-            <div id="google-signup-button" class="google-signup-button"></div>
-
-            <div class="landing-link">
-              <a href="/landing">Return to landing page</a>
-            </div>
-          </form>
+      <Button type="submit" disabled={isLoading} fullWidth={true} variant="primary">{isLoading ? "Sending..." : "Send me the code"}</Button>
+      {#if GOOGLE_CLIENT_ID}
+        <div id="google-signup-button" class="google"></div>
+      {/if}
+    </form>
+  {:else}
+    <form on:submit|preventDefault={handleVerifyCode}>
+      <p>
+        We sent a code to <strong>{email}</strong>.
+        {#if timeLeft > 0}
+          It works for <span class="clock">{formatTimeLeft()}</span> more minutes.
         {:else}
-          <form on:submit|preventDefault={handleVerifyCode}>
-            {#if message}
-              <Alert type={isSuccess ? "success" : "error"} {message} />
-            {/if}
-
-            <div class="verification-info">
-              <p>We've sent a verification code to <strong>{email}</strong></p>
-              {#if timeLeft > 0}
-                <p class="timer">Code expires in: <span>{formatTimeLeft()}</span></p>
-              {:else}
-                <p class="expired">Your code has expired</p>
-              {/if}
-            </div>
-
-            <div class="form-group">
-              <Input
-                type="text"
-                name="verificationCode"
-                bind:value={verificationCode}
-                placeholder="Enter verification code"
-                label="Verification Code"
-                required
-              />
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading || !verificationCode || timeLeft <= 0}
-              fullWidth={true}
-              variant="primary"
-            >
-              {isLoading ? "Verifying..." : "Complete Registration"}
-            </Button>
-
-            <div class="verification-actions">
-              <button
-                type="button"
-                class="text-button"
-                on:click={requestVerificationCode}
-                disabled={isLoading}
-              >
-                Resend code
-              </button>
-
-              <button
-                type="button"
-                class="text-button"
-                on:click={goBackToStep1}
-                disabled={isLoading}
-              >
-                Back to previous step
-              </button>
-            </div>
-          </form>
+          It has expired, ask for a new one.
         {/if}
-      </div>
+      </p>
 
-      <div class="register-footer">
-        <p>Already have an account? <a href="/login">Sign in</a></p>
+      {#if message}
+        {#key message}<Alert type={isSuccess ? "success" : "error"} {message} />{/key}
+      {/if}
+
+      <Input type="text" name="verificationCode" bind:value={verificationCode} label="Code" required />
+
+      <Button type="submit" disabled={isLoading || !verificationCode || timeLeft <= 0} fullWidth={true} variant="primary">{isLoading ? "Checking..." : "Create my account"}</Button>
+
+      <div class="again">
+        <button type="button" class="link-btn" on:click={requestVerificationCode} disabled={isLoading}>Send a new code</button>
+        <button type="button" class="link-btn" on:click={goBackToStep1} disabled={isLoading}>Change my details</button>
       </div>
-    </div>
-  </div>
-</div>
+    </form>
+  {/if}
+
+  <p>Already have an account? <a href="/login" use:link>Sign in</a></p>
+</AuthShell>
 
 <style>
-  .register-wrapper {
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: var(--bg-secondary, #f7f9fa);
-    color: var(--text-primary);
+  fieldset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+    padding-bottom: var(--s5);
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
   }
 
-  .register-wrapper.dark {
-    background: var(--bg-secondary, #16181c);
-  }
-
-  .register-container {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .register-card {
-    background-color: var(--bg-primary, #ffffff);
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    padding: 40px;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-  }
-
-  .register-card.mounted {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .register-header {
-    text-align: center;
-    margin-bottom: 32px;
-  }
-
-  .brand-logo {
-    font-size: 28px;
+  legend {
+    margin-bottom: var(--s3);
+    font-family: var(--font-head);
     font-weight: 700;
-    color: var(--accent-color);
-    margin-bottom: 16px;
+    font-size: var(--t-lg);
   }
 
-  .register-title {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 8px;
-    color: var(--text-primary);
+  .under {
+    margin-top: -10px;
   }
 
-  .register-subtitle {
-    color: var(--text-secondary);
-    font-size: 16px;
-    margin: 0;
-  }
-
-  .register-body {
-    margin-bottom: 24px;
-  }
-
-  .form-group {
-    margin-bottom: 20px;
-  }
-
-  .form-row {
+  .radios {
     display: flex;
-    gap: 20px;
-    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 0 var(--s5);
   }
 
-  .form-col {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-primary);
-  }
-
-  .required {
-    color: var(--error-color, #e0245e);
-  }
-
-  .radio-group {
+  .check {
     display: flex;
-    gap: 24px;
-    margin-bottom: 20px;
+    gap: var(--s3);
+    padding: 11px 0;
   }
 
-  .radio-option {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
-
-  .radio-option input {
-    margin-right: 8px;
-    accent-color: var(--accent-color);
-  }
-
-  .file-inputs {
-    margin-bottom: 20px;
-  }
-
-  .file-input-group {
-    margin-bottom: 16px;
-  }
-
-  .file-input-wrapper {
-    position: relative;
-    overflow: hidden;
-    display: inline-block;
-    width: 100%;
-  }
-
-  .file-input {
-    position: absolute;
-    font-size: 100px;
-    opacity: 0;
-    right: 0;
-    top: 0;
-    cursor: pointer;
-    width: 100%;
-    height: 100%;
-  }
-
-  .file-label {
-    display: block;
-    width: 100%;
-    padding: 12px 16px;
-    background-color: var(--bg-secondary, #f7f9fa);
-    border: 1px solid var(--border-color, #eff3f4);
-    border-radius: 8px;
-    cursor: pointer;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    color: var(--text-secondary);
-    transition: all 0.2s;
-  }
-
-  .file-label:hover {
-    border-color: var(--accent-color);
-  }
-
-  .terms-checkbox {
-    display: flex;
-    align-items: center;
-    margin-bottom: 24px;
-    font-size: 14px;
-  }
-
-  .terms-checkbox input {
-    margin-right: 8px;
-    accent-color: var(--accent-color);
-  }
-
-  .terms-checkbox a {
-    color: var(--accent-color);
-    text-decoration: none;
-  }
-
-  .terms-checkbox a:hover {
-    text-decoration: underline;
-  }
-
-  .newsletter-checkbox {
-    display: flex;
-    align-items: flex-start;
-    margin-bottom: 16px;
-    font-size: 14px;
-  }
-
-  .newsletter-checkbox input {
-    margin-right: 8px;
+  .check input {
     margin-top: 3px;
-    accent-color: var(--accent-color);
   }
 
-  .separator {
+  .recaptcha {
+    min-height: 78px;
+    overflow: hidden;
+  }
+
+  .google {
+    min-height: 44px;
+  }
+
+  .clock {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .again {
     display: flex;
-    align-items: center;
-    text-align: center;
-    margin: 20px 0;
-    color: var(--text-secondary);
-  }
-
-  .separator::before,
-  .separator::after {
-    content: '';
-    flex: 1;
-    border-bottom: 1px solid var(--border-color, #eff3f4);
-  }
-
-  .separator span {
-    padding: 0 10px;
-    font-size: 14px;
-  }
-
-  .google-signup-button {
-    width: 100%;
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: center;
-  }
-
-  .recaptcha-container {
-    margin-bottom: 24px;
-    display: flex;
-    justify-content: center;
-  }
-
-  .verification-info {
-    text-align: center;
-    margin-bottom: 24px;
-  }
-
-  .timer {
-    font-size: 14px;
-    color: var(--text-secondary);
-  }
-
-  .timer span {
-    font-weight: bold;
-    color: var(--accent-color);
-  }
-
-  .expired {
-    color: var(--error-color);
-    font-weight: 500;
-  }
-
-  .verification-actions {
-    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    margin-top: 20px;
+    gap: 0 var(--s4);
   }
 
-  .text-button {
-    background: none;
-    border: none;
-    color: var(--accent-color);
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 0;
-    font-size: 14px;
+  p > a {
+    display: inline-block;
+    padding: 6px 0;
+    font-weight: 600;
   }
 
-  .text-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .register-footer {
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: 14px;
-  }
-
-  .register-footer a {
-    color: var(--accent-color);
-    text-decoration: none;
-    font-weight: 500;
-  }
-
-  .register-footer a:hover {
-    text-decoration: underline;
-  }
-
-  /* Select input styling */
-  .select-wrapper {
-    position: relative;
-    width: 100%;
-  }
-
-  .select-input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.375rem;
-    background-color: #fff;
-    color: #4a5568;
-    font-size: 1rem;
-    appearance: none;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .select-input:focus {
-    outline: none;
-    border-color: #4299e1;
-    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
-  }
-
-  .select-arrow {
-    position: absolute;
-    top: 50%;
-    right: 1rem;
-    transform: translateY(-50%);
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid #4a5568;
-    pointer-events: none;
-  }
-
-  /* For dark mode */
-  :global(.dark) .select-input {
-    background-color: #2d3748;
-    border-color: #4a5568;
-    color: #e2e8f0;
-  }
-
-  :global(.dark) .select-arrow {
-    border-top-color: #e2e8f0;
-  }
-
-  /* Responsive adjustments */
-  @media (max-width: 768px) {
-    .register-card {
-      padding: 30px;
-    }
-
-    .form-row {
-      flex-direction: column;
-      gap: 16px;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .register-wrapper {
-      padding: 10px;
-    }
-
-    .register-card {
-      padding: 20px;
-      border-radius: 12px;
-    }
-
-    .brand-logo {
-      font-size: 24px;
-    }
-
-    .register-title {
-      font-size: 20px;
-    }
-
-    .register-subtitle {
-      font-size: 14px;
-    }
-
-    .radio-group {
-      gap: 16px;
+  @media (max-width: 340px) {
+    .recaptcha > div {
+      transform: scale(0.94);
+      transform-origin: 0 0;
     }
   }
 </style>

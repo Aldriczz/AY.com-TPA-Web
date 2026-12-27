@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { navigate } from "svelte-routing";
+  import { link } from "svelte-routing";
+  import Avatar from "../Avatar.svelte";
   import type { Community } from "../../lib/interface/community";
   import { community } from "../../lib/api/community";
 
@@ -10,9 +11,6 @@
   let errorMessage = "";
   let successMessage = "";
 
-  function navigateToCommunityDetail() {
-    navigate(`/communities/${communityData.community_id}`);
-  }
 
   async function handleJoinRequest(e: MouseEvent) {
     e.stopPropagation();
@@ -49,257 +47,90 @@
   }
 </script>
 
-<div
-  class="community-component {compact ? "compact" : ""}"
-  on:click={navigateToCommunityDetail}
-  role="button" tabindex="0" on:keydown={()=>{}}
->
-  <div class="community-header">
-    <div class="logo-container">
-      {#if communityData.logo_url}
-        <img src={communityData.logo_url} alt={`${communityData.name} logo`} class="community-logo" />
-      {:else}
-        <div class="community-logo-placeholder">
-          {communityData.name.substring(0, 2).toUpperCase()}
-        </div>
-      {/if}
-    </div>
-
-    <div class="community-info">
-      <div class="community-name-row">
-        <span class="community-name">{communityData.name}</span>
-      </div>
-
-      <div class="community-details">
-        <span class="community-category">{communityData.Category ? communityData.Category.category_name : "General"}</span>
-        {#if communityData.member_count !== undefined}
-          <span class="community-member-count">{communityData.member_count} {communityData.member_count === 1 ? "member" : "members"}</span>
-        {/if}
-      </div>
-    </div>
+<li class="community" class:compact>
+  <div class="top">
+    <a class="person" href="/communities/{communityData.community_id}" use:link>
+      <Avatar src={communityData.logo_url} name={communityData.name} size={compact ? 44 : 56} />
+      <span class="person-text">
+        <span class="name">{communityData.name}</span>
+        <span class="person-sub">
+          {communityData.Category ? communityData.Category.category_name : "General"}{#if communityData.member_count !== undefined}, {communityData.member_count} {communityData.member_count === 1 ? "member" : "members"}{/if}
+        </span>
+      </span>
+    </a>
 
     {#if !compact}
-      <div class="community-action">
-        {#if communityData.is_joined}
-          <button type="button" class="joined-button" disabled>Joined</button>
-        {:else if communityData.is_requested}
-          <button type="button" class="pending-button" disabled>Pending</button>
-        {:else}
-          <button
-          type="button"
-            class="join-button"
-            on:click={handleJoinRequest}
-            disabled={isProcessing}
-          >
-            {#if isProcessing}
-              <div class="spinner"></div>
-            {:else}
-              Request to Join
-            {/if}
-          </button>
-        {/if}
-      </div>
+      {#if communityData.is_joined}
+        <span class="status good">Member</span>
+      {:else if communityData.is_requested}
+        <span class="status wait">Request sent</span>
+      {:else}
+        <button type="button" class="btn small" on:click={handleJoinRequest} disabled={isProcessing}>
+          {isProcessing ? "Sending..." : "Ask to join"}
+        </button>
+      {/if}
     {/if}
   </div>
 
   {#if !compact}
-    <div class="community-description">
-      {communityData.description || "No description available."}
-    </div>
+    <p>{communityData.description || "No description yet."}</p>
   {/if}
 
   {#if successMessage}
-    <div class="success-message">{successMessage}</div>
+    <p class="done" role="status">{successMessage}</p>
   {/if}
-
   {#if errorMessage}
-    <div class="error-message">{errorMessage}</div>
+    <p class="field-error" role="alert">{errorMessage}</p>
   {/if}
-</div>
+</li>
 
 <style>
-  .community-component {
+  .community {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+    padding: 18px 20px;
+  }
+
+  .top {
     display: flex;
-    flex-direction: column;
-    padding: 16px;
-    border-bottom: 1px solid var(--border-color);
-    cursor: pointer;
-    transition: background-color 0.2s;
-  }
-
-  .community-component:hover {
-    background-color: var(--bg-secondary);
-  }
-
-  .community-component.compact {
-    padding: 12px;
-  }
-
-  .community-header {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: var(--s3);
   }
 
-  .logo-container {
-    flex-shrink: 0;
+  .person {
+    flex: 1 1 200px;
   }
 
-  .community-logo, .community-logo-placeholder {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    object-fit: cover;
-    background-color: var(--accent-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: bold;
-    font-size: 20px;
-    overflow: hidden;
+  .person:hover .name {
+    text-decoration: underline;
   }
 
-  .community-component.compact .community-logo,
-  .community-component.compact .community-logo-placeholder {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    font-size: 16px;
-  }
-
-  .community-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .community-name-row {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .community-name {
+  .name {
+    display: block;
+    font-family: var(--font-head);
     font-weight: 700;
-    font-size: 16px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: var(--t-md);
+    line-height: 1.25;
   }
 
-  .community-component.compact .community-name {
-    font-size: 14px;
+  .compact .name {
+    font-size: var(--t-base);
   }
 
-  .community-details {
-    display: flex;
-    gap: 8px;
-    margin-top: 2px;
+  p {
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: 0.9375rem;
   }
 
-  .community-component.compact .community-details {
-    font-size: 12px;
+  .done {
+    color: var(--success-color);
   }
 
-  .community-category {
-    background-color: var(--bg-tertiary);
-    padding: 2px 6px;
-    border-radius: 12px;
-    font-size: 12px;
-  }
-
-  .community-component.compact .community-category {
-    font-size: 10px;
-    padding: 1px 5px;
-  }
-
-  .community-member-count {
-    white-space: nowrap;
-  }
-
-  .community-action {
-    margin-left: auto;
-  }
-
-  .join-button, .joined-button, .pending-button {
-    padding: 8px 16px;
-    border-radius: 9999px;
-    border: none;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    min-width: 120px;
-  }
-
-  .join-button {
-    background-color: var(--accent-color);
-    color: white;
-  }
-
-  .join-button:hover:not(:disabled) {
-    background-color: var(--accent-hover);
-  }
-
-  .joined-button {
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
-  }
-
-  .pending-button {
-    background-color: var(--bg-secondary);
-    color: var(--text-secondary);
-    border: 1px solid var(--border-color);
-  }
-
-  .join-button:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
-
-  .community-description {
-    margin-top: 12px;
-    font-size: 15px;
-    color: var(--text-primary);
-    line-height: 1.4;
-  }
-
-  .success-message, .error-message {
-    margin-top: 8px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    animation: fadeIn 0.3s;
-  }
-
-  .success-message {
-    background-color: rgba(0, 128, 0, 0.1);
-    color: green;
-  }
-
-  .error-message {
-    background-color: rgba(255, 0, 0, 0.1);
-    color: red;
-  }
-
-  .spinner {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
-    border-top-color: white;
-    animation: spin 0.8s linear infinite;
-    margin: 0 auto;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
+  @media (max-width: 700px) {
+    .community {
+      padding: var(--s4);
+    }
   }
 </style>

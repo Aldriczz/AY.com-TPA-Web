@@ -205,7 +205,7 @@ func (h *ThreadGrpcHandler) CreateThread(ctx context.Context, req *pb_thread.Cre
 	response := h.ThreadHandler.CreateThread(ctx, req)
 
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 
 	createdThread, ok := response.Data.(models.Thread)
@@ -244,7 +244,7 @@ func (h *ThreadGrpcHandler) LikeThread(ctx context.Context, req *pb_thread.LikeT
 	response := h.ThreadHandler.LikeThread(ctx, req, user)
 
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 
 	h.DeleteRedisCache(ctx, req.UserId)
@@ -262,7 +262,7 @@ func (h *ThreadGrpcHandler) RetweetThread(ctx context.Context, req *pb_thread.Re
 	response := h.ThreadHandler.RetweetThread(ctx, req, user)
 
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, response.Message)
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 
 	h.DeleteRedisCache(ctx, req.UserId)
@@ -449,14 +449,13 @@ func (h *ThreadGrpcHandler) GetPaginatedThreads(ctx context.Context, req *pb_thr
 func (h *ThreadGrpcHandler) DeleteThread(ctx context.Context, req *pb_thread.DeleteThreadRequest) (*pb_thread.DeleteThreadResponse, error) {
 	response := h.ThreadHandler.DeleteThread(ctx, req)
 	if !response.Success {
-		return nil, status.Errorf(codes.Internal, "Failed to get threads")
+		if response.Message == repository.ThreadNotFoundMessage {
+			return &pb_thread.DeleteThreadResponse{Success: false, Message: response.Message}, nil
+		}
+		return nil, status.Error(codes.Internal, response.Message)
 	}
 
-	if response.Success {
-		h.DeleteRedisCache(ctx, req.UserId)
-	} else {
-		return nil, status.Errorf(codes.Internal, response.Message)
-	}
+	h.DeleteRedisCache(ctx, req.UserId)
 
 	return &pb_thread.DeleteThreadResponse{
 		Success: response.Success,
@@ -582,6 +581,9 @@ func (h *ThreadGrpcHandler) PinThread(ctx context.Context, req *pb_thread.PinThr
 	response := h.ThreadHandler.PinThread(ctx, req)
 
 	if !response.Success {
+		if response.Message == repository.ThreadNotFoundMessage {
+			return nil, status.Error(codes.NotFound, response.Message)
+		}
 		return nil, status.Errorf(codes.Internal, "Failed to pin thread")
 	}
 

@@ -6,6 +6,7 @@ import (
 
 	"gitHub.com/Aldriczz/AY.com-backend/common/models"
 	pb "gitHub.com/Aldriczz/AY.com-backend/common/proto/auth"
+	"gitHub.com/Aldriczz/AY.com-backend/services/auth-service/internal/repository"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -24,7 +25,10 @@ func NewAuthGrpcHandler(authHandler *AuthHandler) *AuthGrpcHandler {
 func (h *AuthGrpcHandler) Login(ctx context.Context, req *pb.LoginRequest) (*pb.TokenResponse, error) {
 	response := h.AuthHandler.Login(ctx, req.Email, req.Password)
 	if response.Success == false {
-		return nil, status.Errorf(codes.Unauthenticated, response.Message)
+		if response.Message == repository.ErrUserNotFound.Error() || response.Message == repository.ErrInvalidPassword.Error() {
+			return nil, status.Error(codes.Unauthenticated, response.Message)
+		}
+		return nil, status.Error(codes.Unavailable, response.Message)
 	}
 	fmt.Printf("GRPC_AUTH_HANDLER for login")
 	return &pb.TokenResponse{

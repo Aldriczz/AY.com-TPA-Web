@@ -36,11 +36,14 @@ func main() {
 		zap.String("environment", environment))
 
 	db := database.InitDB()
-	// database.Migrate(db)
-	// database.Seed(db)
+	// Migrate drops existing tables, so it only runs on an empty database.
+	if !db.Migrator().HasTable("users") {
+		database.Migrate(db)
+		database.Seed(db)
+	}
 	
 	logger.Info("Establishing connection to Supabase Service")
-	supabaseConn, err := grpc.Dial("supabase-service:50054", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	supabaseConn, err := grpc.Dial(utils.EnvOr("SUPABASE_SERVICE_ADDR", "supabase-service:50054"), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		logger.Error("Failed to connect to Supabase Service", zap.Error(err))
 		os.Exit(1)
@@ -48,7 +51,7 @@ func main() {
 	defer supabaseConn.Close()
 	
 	logger.Debug("Initializing Redis service")
-	redisSvc := utils.NewRedisService("redis-service:6379", "", 0)
+	redisSvc := utils.NewRedisService(utils.EnvOr("REDIS_ADDR", "redis-service:6379"), "", 0)
 
 	logger.Debug("Setting up repositories")
 	userRepo := repository.NewUserRepository(db, logger)
